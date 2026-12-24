@@ -57,5 +57,5 @@ app.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!
 if(D[k])delete D[k];else D[k]=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){}
 b.setAttribute("aria-pressed",!!D[k]);b.textContent=D[k]?"✓ مكتمل":"أكملت الدرس";s.innerHTML=top1(...stat(+k.split(":")[0]))});
 addEventListener("hashchange",show);show();
-fetch("lessons.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list)if(C[l.c])merge(l.c,[l]);show()}).catch(()=>{});
+["lessons.json","api/lessons"].forEach(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list)if(C[l.c])merge(l.c,[l]);show()}).catch(()=>{}));
 </script></body></html>
