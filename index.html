@@ -26,6 +26,8 @@ li{display:flex;gap:8px;margin-bottom:8px;align-items:stretch}li a{flex:1;margin
 button{font:inherit;font-size:.8rem;width:98px;flex:none;border:1px solid var(--line);border-radius:10px;background:#fff;color:#10302e;cursor:pointer}
 button[aria-pressed=true]{background:#1a7f45;border-color:#1a7f45;color:#fff}
 li a.dl{flex:none;align-items:center;justify-content:center;width:58px;padding:4px;font-size:.8rem;font-weight:700;color:var(--a)}li a.dl::before{content:none;counter-increment:none}
+button.tr{width:auto;padding-inline:8px;color:#0d6e68;font-weight:700}
+dialog{width:min(700px,94vw);max-height:85vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}#tx{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><main id="app"></main><script>
 // لإضافة صورة: ضع رابطها (data URI) في الخانة الثالثة لكل مساق
 const C=[
@@ -49,9 +51,10 @@ const top1=(d,n)=>`<div class="sum">${bar(d,n)}</div>`;
 const EX="extra-v1";let X={};try{X=JSON.parse(localStorage.getItem(EX))||{}}catch(e){}
 function merge(k,list){const added=[];for(const l of list){const id=String(l.id),title=String(l.title).replace(/[;|<>&#"]/g," ").trim()||"درس جديد";const j=(k===3||k===5)&&/^\s*lab/i.test(title)?k+1:k;if(!/^[\w-]{11}$/.test(id)||ids(j).includes(j+":"+id))continue;C[j][3]+=";"+title+"|"+id;added.push({id,title})}return added}
 [[0,"Genitourinary 1a","At7-NiAykRM"],[0,"Genitourinary 1b","GWIcVhI7Zxs"],[0,"Genitourinary 2","DMb_uPV4R-0"],[7,"Lecture 7","R77lW9kbEec"],[7,"Lecture 8","i9GSkytxrR0"],[8,"Burns","un71wr2MR24"],[9,"Lecture 17","70sPA0yo7vA"],[9,"lecture 18","hair7yJJNZg"]].forEach(([c,title,id])=>merge(c,[{title,id}]));
+let T=new Set();
 function show(){
 const m=location.hash.match(/^#c(\d+)$/),c=m&&C[m[1]];
-app.innerHTML=c?`<a class="back" href="#home">رجوع للمساقات</a><h1>${c[0]}</h1><div id="s">${top1(...stat(+m[1]))}</div><ol>`+c[3].split(";").map(x=>{if(x[0]=="#")return`<h2>${x.slice(1)}</h2>`;const[t,i]=x.split("|");const key=m[1]+":"+i;return`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${i}"><span>${t}</span></a><a class="dl" data-v="${i}" target="_blank" rel="noopener" href="https://www.ssyoutube.com/watch?v=${i}">نزّل</a><button data-k="${key}" aria-pressed="${!!D[key]}">${D[key]?"✓ مكتمل":"أكملت الدرس"}</button></li>`}).join("")+"</ol>"
+app.innerHTML=c?`<a class="back" href="#home">رجوع للمساقات</a><h1>${c[0]}</h1><div id="s">${top1(...stat(+m[1]))}</div><ol>`+c[3].split(";").map(x=>{if(x[0]=="#")return`<h2>${x.slice(1)}</h2>`;const[t,i]=x.split("|");const key=m[1]+":"+i;return`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${i}"><span>${t}</span></a><a class="dl" data-v="${i}" target="_blank" rel="noopener" href="https://www.ssyoutube.com/watch?v=${i}">نزّل</a>${T.has(i)?`<button class="tr" data-tr="${i}">فرّغ المحاضرة</button>`:""}<button data-k="${key}" aria-pressed="${!!D[key]}">${D[key]?"✓ مكتمل":"أكملت الدرس"}</button></li>`}).join("")+"</ol>"
 :`<h1>شروحات مساقاتي</h1>`+top1(...C.reduce((t,_,k)=>{const[d,n]=stat(k);return[t[0]+d,t[1]+n]},[0,0]))+`<div class="grid">`+C.map((c,k)=>`<a class="c" href="#c${k}"><div class="pic">${c[2]?`<img src="${c[2]}" alt="${c[0]}">`:c[1]}</div><div>${bar(...stat(k))}</div></a>`).join("")+"</div>";
 scrollTo(0,0)}
 app.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;
@@ -60,4 +63,12 @@ b.setAttribute("aria-pressed",!!D[k]);b.textContent=D[k]?"✓ مكتمل":"أك�
 app.addEventListener("click",e=>{const d=e.target.closest("a.dl");if(!d||!/Android/i.test(navigator.userAgent)||!navigator.share)return;e.preventDefault();navigator.share({text:"https://www.youtube.com/watch?v="+d.dataset.v}).catch(x=>{if(x.name!=="AbortError")location.href=d.href})});
 addEventListener("hashchange",show);show();
 ["lessons.json","api/lessons"].forEach(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list)if(C[l.c])merge(l.c,[l]);show()}).catch(()=>{}));
+const dlg=document.createElement("dialog");
+dlg.innerHTML='<form method="dialog"><button>إغلاق</button></form><div id="tx"></div>';
+document.body.append(dlg);
+app.addEventListener("click",async e=>{const b=e.target.closest("button[data-tr]");if(!b)return;const v=b.dataset.tr,tx=dlg.querySelector("#tx");
+dlg.dataset.v=v;tx.textContent="جاري التحميل...";dlg.showModal();
+let t;try{const r=await fetch("api/transcript?v="+v);t=await r.text();if(!r.ok)t="ما قدرت أجيب التفريغ"}catch(x){t="تأكد من الاتصال بالإنترنت"}
+if(dlg.dataset.v===v)tx.textContent=t});
+fetch("api/transcript",{cache:"no-store"}).then(r=>r.json()).then(a=>{T=new Set(a);show()}).catch(()=>{});
 </script></body></html>
