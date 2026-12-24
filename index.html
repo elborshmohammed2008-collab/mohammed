@@ -25,6 +25,7 @@ progress{display:block;width:100%;accent-color:#1f9d55}small{display:block}
 li{display:flex;gap:8px;margin-bottom:8px;align-items:stretch}li a{flex:1;margin:0;min-width:0}li span{min-width:0;overflow-wrap:anywhere}
 button{font:inherit;font-size:.8rem;width:98px;flex:none;border:1px solid var(--line);border-radius:10px;background:#fff;color:#10302e;cursor:pointer}
 button[aria-pressed=true]{background:#1a7f45;border-color:#1a7f45;color:#fff}
+li a.dl{flex:none;align-items:center;justify-content:center;width:58px;padding:4px;font-size:.8rem;font-weight:700;color:var(--a)}li a.dl::before{content:none;counter-increment:none}
 </style></head><body><main id="app"></main><script>
 // لإضافة صورة: ضع رابطها (data URI) في الخانة الثالثة لكل مساق
 const C=[
@@ -50,12 +51,13 @@ function merge(k,list){const added=[];for(const l of list){const id=String(l.id)
 [[0,"Genitourinary 1a","At7-NiAykRM"],[0,"Genitourinary 1b","GWIcVhI7Zxs"],[0,"Genitourinary 2","DMb_uPV4R-0"],[7,"Lecture 7","R77lW9kbEec"],[7,"Lecture 8","i9GSkytxrR0"],[8,"Burns","un71wr2MR24"],[9,"Lecture 17","70sPA0yo7vA"],[9,"lecture 18","hair7yJJNZg"]].forEach(([c,title,id])=>merge(c,[{title,id}]));
 function show(){
 const m=location.hash.match(/^#c(\d+)$/),c=m&&C[m[1]];
-app.innerHTML=c?`<a class="back" href="#home">رجوع للمساقات</a><h1>${c[0]}</h1><div id="s">${top1(...stat(+m[1]))}</div><ol>`+c[3].split(";").map(x=>{if(x[0]=="#")return`<h2>${x.slice(1)}</h2>`;const[t,i]=x.split("|");const key=m[1]+":"+i;return`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${i}"><span>${t}</span></a><button data-k="${key}" aria-pressed="${!!D[key]}">${D[key]?"✓ مكتمل":"أكملت الدرس"}</button></li>`}).join("")+"</ol>"
+app.innerHTML=c?`<a class="back" href="#home">رجوع للمساقات</a><h1>${c[0]}</h1><div id="s">${top1(...stat(+m[1]))}</div><ol>`+c[3].split(";").map(x=>{if(x[0]=="#")return`<h2>${x.slice(1)}</h2>`;const[t,i]=x.split("|");const key=m[1]+":"+i;return`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${i}"><span>${t}</span></a><a class="dl" data-v="${i}" target="_blank" rel="noopener" href="https://www.ssyoutube.com/watch?v=${i}">نزّل</a><button data-k="${key}" aria-pressed="${!!D[key]}">${D[key]?"✓ مكتمل":"أكملت الدرس"}</button></li>`}).join("")+"</ol>"
 :`<h1>شروحات مساقاتي</h1>`+top1(...C.reduce((t,_,k)=>{const[d,n]=stat(k);return[t[0]+d,t[1]+n]},[0,0]))+`<div class="grid">`+C.map((c,k)=>`<a class="c" href="#c${k}"><div class="pic">${c[2]?`<img src="${c[2]}" alt="${c[0]}">`:c[1]}</div><div>${bar(...stat(k))}</div></a>`).join("")+"</div>";
 scrollTo(0,0)}
 app.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;
 if(D[k])delete D[k];else D[k]=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){}
 b.setAttribute("aria-pressed",!!D[k]);b.textContent=D[k]?"✓ مكتمل":"أكملت الدرس";s.innerHTML=top1(...stat(+k.split(":")[0]))});
+app.addEventListener("click",e=>{const d=e.target.closest("a.dl");if(!d||!/Android/i.test(navigator.userAgent)||!navigator.share)return;e.preventDefault();navigator.share({text:"https://www.youtube.com/watch?v="+d.dataset.v}).catch(x=>{if(x.name!=="AbortError")location.href=d.href})});
 addEventListener("hashchange",show);show();
 ["lessons.json","api/lessons"].forEach(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list)if(C[l.c])merge(l.c,[l]);show()}).catch(()=>{}));
 </script></body></html>
