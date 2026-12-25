@@ -93,4 +93,50 @@ function addGemini() {
 new MutationObserver(addGemini).observe(app, { childList: true });
 addGemini();
 </script>
+<style>
+li a:not(.dl){background:#f5ead6;color:#3b2f1e}
+li button[data-k]{order:-1}
+li button.gm{width:auto;padding-inline:10px;font-weight:700}
+li button.gm::before{content:"✨ "}
+li button.mf{width:auto;padding-inline:10px}
+li{flex-wrap:wrap}li a:not(.dl){min-width:180px}
+#pl video{width:100%;max-height:65vh}
+</style>
+<script>
+// فتح المحاضرة من ملف على الجهاز، ويشتغل بدون نت
+(()=>{
+const have=new Set(), mem=new Map();
+const db=new Promise((ok,no)=>{const r=indexedDB.open("lectures",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction("f",mode),q=fn(t.objectStore("f"));
+  t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const pl=document.createElement("dialog");pl.id="pl";
+pl.innerHTML='<video controls playsinline></video><p></p><button type="button">غيّر الملف</button> <button type="button">إغلاق</button>';
+const pick=document.createElement("input");pick.type="file";pick.accept="video/*,audio/*";pick.hidden=true;
+document.body.append(pl,pick);
+const video=pl.querySelector("video"),note=pl.querySelector("p"),[change,close]=pl.querySelectorAll("button");
+let cur;
+const play=blob=>{URL.revokeObjectURL(video.src);video.src=URL.createObjectURL(blob);if(!pl.open)pl.showModal();video.play().catch(()=>{})};
+const label=()=>app.querySelectorAll("button.mf").forEach(b=>b.textContent=have.has(b.dataset.v)?"▶ شغّل من ملفاتي":"أضف من ملفاتي");
+async function open(v){cur=v;note.textContent="";
+  if(!have.has(v)){pick.click();return}
+  try{play(mem.get(v)||await run("readonly",s=>s.get(v)))}catch(e){pick.click()}}
+pick.onchange=async()=>{const f=pick.files[0],v=cur;pick.value="";if(!f)return;
+  mem.set(v,f);have.add(v);label();play(f);
+  try{navigator.storage?.persist?.();await run("readwrite",s=>s.put(f,v));note.textContent="انحفظت، وبتفتح بدون نت."}
+  catch(e){note.textContent="ما في مساحة لحفظها، رح تشتغل بس لحد ما تسكّر الصفحة."}};
+change.onclick=()=>pick.click();
+close.onclick=()=>pl.close();
+pl.onclose=()=>video.pause();
+function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;
+  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.dataset.v=v;
+  b.onclick=()=>open(v);li.append(b);label()})}
+new MutationObserver(add).observe(app,{childList:true});add();
+run("readonly",s=>s.getAllKeys()).then(k=>{k.forEach(x=>have.add(x));label()}).catch(()=>{});
+// بدون نت: الضغط على اسم الدرس بيشغّل الملف المحفوظ
+app.addEventListener("click",e=>{const a=e.target.closest("li a:not(.dl)");if(!a||navigator.onLine)return;
+  const v=a.parentElement.querySelector("a.dl")?.dataset.v;if(have.has(v)){e.preventDefault();open(v)}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+})();
+</script>
 </body></html>
