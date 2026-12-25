@@ -71,4 +71,26 @@ dlg.dataset.v=v;tx.textContent="جاري التحميل...";dlg.showModal();
 let t;try{const r=await fetch("api/transcript?v="+v);t=await r.text();if(!r.ok)t="ما قدرت أجيب التفريغ"}catch(x){t="تأكد من الاتصال بالإنترنت"}
 if(dlg.dataset.v===v)tx.textContent=t});
 fetch("api/transcript",{cache:"no-store"}).then(r=>r.json()).then(a=>{T=new Set(a);show()}).catch(()=>{});
-</script></body></html>
+</script>
+<script>
+function addGemini() {
+  app.querySelectorAll("li").forEach(li => {
+    const v = li.querySelector("a.dl")?.dataset.v;
+    if (!v || !T.has(v) || li.querySelector(".gm")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gm";
+    b.textContent = "ادرسها مع الذكاء الاصطناعي";
+    b.onclick = () => {
+      const q = "لخصلي المحاضرة المكتوبة بهاد الرابط ثم اختبرني بأسئلة تدريجية: " +
+        location.origin + "/api/transcript?v=" + v;
+      window.open("https://www.google.com/search?udm=50&q=" + encodeURIComponent(q),
+                  "_blank", "noopener");
+    };
+    li.append(b);
+  });
+}
+new MutationObserver(addGemini).observe(app, { childList: true });
+addGemini();
+</script>
+</body></html>
