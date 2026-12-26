@@ -212,7 +212,7 @@ async function check(){try{const t=(await Promise.all(["api/lessons","api/transc
   if(!navigator.onLine)return;if(last===undefined)last=t;else if(t!==last)upd.hidden=false}catch(e){}}
 check();setInterval(check,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 // الجولة التعليمية
-const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل افتحها من ملفاتك، وبتشتغل بدون نت."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
+const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل افتحها من ملفاتك، وبتشتغل بدون نت."],["li button.gm","بيدرس معك المحاضرات المفرّغة، حتى غير المدرجة على يوتيوب."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
 function tour(){document.getElementById("tour")?.remove();let i=0;const box=make("div","tour"),p=make("p"),next=make("button","","التالي"),skip=make("button","","تخطي الشرح");box.append(p,next,skip);document.body.append(box);
   const clear=()=>document.querySelectorAll(".spot").forEach(x=>x.classList.remove("spot"));
   const end=()=>{clear();box.remove();try{localStorage.setItem("tour","1")}catch(e){}};
@@ -221,7 +221,37 @@ function tour(){document.getElementById("tour")?.remove();let i=0;const box=make
     p.textContent=steps[i][1];next.textContent=i===steps.length-1?"تمام":"التالي"};
   next.onclick=()=>++i<steps.length?show():end();skip.onclick=end;location.hash="#home";show()}
 const help=make("button","help","؟ ابدأ الجولة");help.onclick=tour;document.body.append(help);
-let seen;try{seen=localStorage.getItem("tour")}catch(e){}if(!seen)tour();
+let seen;try{seen=localStorage.getItem("tour")}catch(e){}// شاشة الترحيب، وبعدها الجولة
+const hi=make("dialog","hi");
+hi.innerHTML='<button type="button" class="x" aria-label="إغلاق"></button><h2>أهلاً فيك 👋</h2><p>هاد الموقع بيرتب محاضرات مساقاتك بمكان واحد، وبيساعدك تدرسها:</p><ul><li>تفتح المحاضرة وتنزّلها وتشغّلها من ملفاتك.</li><li>تقرأ تفريغها، وتعلّم على اللي خلّصته.</li><li>زر «ادرسها مع الذكاء الاصطناعي» بيشتغل على المحاضرات المفرّغة حتى لو كانت غير مدرجة على يوتيوب وما بينفع تشارك رابطها، لأنه بيعتمد على نص التفريغ.</li></ul><p><b>الموقع بيتحدث أول بأول، وجاري تطويره لينظم ملفاتك وتحصل على بيئة مرتبة للدراسة.</b></p>';
+document.body.append(hi);hi.querySelector(".x").onclick=()=>hi.close();
+hi.onclick=e=>{if(e.target===hi){const r=hi.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hi.close()}};
+hi.onclose=tour;if(!seen)hi.showModal();
+// البحث وزر ترجمة السلايدات
+const top=make("div","top"),q=make("input"),res=make("div","res"),sl=make("a","","ترجمة السلايدات بدون نت");
+q.type="search";q.placeholder="🔍 ابحث عن أي درس";q.setAttribute("aria-label","ابحث عن أي درس");
+sl.href="https://dr-mutamayiz.pages.dev/";sl.target="_blank";sl.rel="noopener";
+top.append(q,sl,res);document.getElementById("app").before(top);
+const norm=t=>t.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");
+q.oninput=()=>{res.textContent="";const w=norm(q.value.trim());if(w.length<2)return;const hits=[];
+  C.forEach((c,k)=>c[3].split(";").forEach(x=>{if(x[0]==="#")return;const[t,id]=x.split("|");if(id&&norm(t+" "+c[0]).includes(w))hits.push([k,c[0],t,id])}));
+  if(!hits.length){res.textContent="ما في درس بهالاسم.";return}
+  hits.slice(0,12).forEach(([k,c,t,id])=>{const b=make("button","",t+" · "+c);b.onclick=()=>{q.value="";res.textContent="";location.hash="#c"+k;
+    setTimeout(()=>{const li=document.querySelector('li a.dl[data-v="'+id+'"]')?.closest("li");if(!li)return;li.scrollIntoView({block:"center"});li.classList.add("spot");setTimeout(()=>li.classList.remove("spot"),2500)},150)};res.append(b)})};
 })();
 </script>
+<link rel="stylesheet" href="design.css">
+<style>
+html body [hidden]{display:none!important}
+html body .spot{position:relative;pointer-events:auto;box-shadow:0 0 0 4px #f5b301;border:0}
+html body #tour{inset:auto 12px 84px;margin:auto}
+html body .x{float:right}
+html body #upd,html body #help{width:auto;height:44px;border-radius:999px;padding:0 14px}
+html body #upd{bottom:70px;left:16px}html body #help{left:16px}
+#top{max-width:940px;margin:auto;padding:46px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
+#top input{flex:1 1 220px;font:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#top a{padding:10px 16px;border-radius:999px;background:var(--a);color:var(--bg);font-weight:700;font-size:.85rem}
+#res{flex-basis:100%}html body #res button{width:100%;justify-content:flex-start;margin-bottom:6px;padding:8px 14px}
+html body main{padding-top:16px}
+</style>
 </body></html>
