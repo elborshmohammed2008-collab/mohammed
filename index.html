@@ -103,39 +103,55 @@ li{flex-wrap:wrap}li a:not(.dl){min-width:180px}
 #pl video{width:100%;max-height:65vh}
 </style>
 <script>
-// فتح المحاضرة من ملف على الجهاز، ويشتغل بدون نت
+// إذن واحد لمجلد المحاضرات، وبعدها كل زر بيلاقي ملفه
 (()=>{
-const have=new Set(), mem=new Map();
-const db=new Promise((ok,no)=>{const r=indexedDB.open("lectures",1);
-  r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction("f",mode),q=fn(t.objectStore("f"));
-  t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const db=new Promise((ok,no)=>{const r=indexedDB.open("folder",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction("s",mode),q=fn(t.objectStore("s"));
+  t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
+const save=(k,v)=>run("readwrite",s=>s.put(v,k)).catch(()=>{});
+let dir, names={};
+run("readonly",s=>s.get("dir")).then(d=>dir=d).catch(()=>{});
+run("readonly",s=>s.get("names")).then(n=>names=n||{}).catch(()=>{});
 const pl=document.createElement("dialog");pl.id="pl";
-pl.innerHTML='<video controls playsinline></video><p></p><button type="button">غيّر الملف</button> <button type="button">إغلاق</button>';
-const pick=document.createElement("input");pick.type="file";pick.accept="video/*,audio/*";pick.hidden=true;
-document.body.append(pl,pick);
-const video=pl.querySelector("video"),note=pl.querySelector("p"),[change,close]=pl.querySelectorAll("button");
-let cur;
-const play=blob=>{URL.revokeObjectURL(video.src);video.src=URL.createObjectURL(blob);if(!pl.open)pl.showModal();video.play().catch(()=>{})};
-const label=()=>app.querySelectorAll("button.mf").forEach(b=>b.textContent=have.has(b.dataset.v)?"▶ شغّل من ملفاتي":"أضف من ملفاتي");
-async function open(v){cur=v;note.textContent="";
-  if(!have.has(v)){pick.click();return}
-  try{play(mem.get(v)||await run("readonly",s=>s.get(v)))}catch(e){pick.click()}}
-pick.onchange=async()=>{const f=pick.files[0],v=cur;pick.value="";if(!f)return;
-  mem.set(v,f);have.add(v);label();play(f);
-  try{navigator.storage?.persist?.();await run("readwrite",s=>s.put(f,v));note.textContent="انحفظت، وبتفتح بدون نت."}
-  catch(e){note.textContent="ما في مساحة لحفظها، رح تشتغل بس لحد ما تسكّر الصفحة."}};
-change.onclick=()=>pick.click();
-close.onclick=()=>pl.close();
-pl.onclose=()=>video.pause();
+pl.innerHTML='<p></p><div></div><video controls playsinline hidden></video><button type="button">غيّر المجلد</button> <button type="button">إغلاق</button>';
+document.body.append(pl);
+const note=pl.querySelector("p"),box=pl.querySelector("div"),video=pl.querySelector("video"),[change,close]=pl.querySelectorAll(":scope>button");
+const btn=(text,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.style.cssText="width:auto;margin:4px;padding:8px 12px";b.onclick=fn;box.append(b)};
+const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hidden=true;if(!pl.open)pl.showModal()};
+async function choose(){
+  if(!window.showDirectoryPicker){show_("متصفحك ما بيدعم إذن المجلدات. جرّب آخر نسخة من كروم.");return false}
+  try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names",names);return true}catch(e){return false}}
+async function files(d,depth=0,out=[]){for await(const h of d.values()){
+  if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push(h)}else if(depth<2)await files(h,depth+1,out)}return out}
+const norm=s=>s.toLowerCase().replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+async function use(h){const f=await h.getFile();show_(h.name);
+  btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.src=URL.createObjectURL(f);video.hidden=false;video.play().catch(()=>{})});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))
+    btn("افتح بمشغل تاني (VLC)",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
+async function open(v,title){
+  if(!dir&&!await choose())return;
+  try{
+    if(await dir.queryPermission()!=="granted"&&await dir.requestPermission()!=="granted")return;
+    const all=await files(dir);
+    let h=all.find(x=>x.name===names[v])||all.find(x=>x.name.includes(v));
+    if(!h){ // اسم يوتيوب أولاً، وبعده اسم مودل
+      const yt=await fetch("api/yt?v="+v).then(r=>r.json()).then(j=>norm(j.title+".x")).catch(()=>"");
+      h=(yt&&all.find(x=>norm(x.name)===yt))
+        ||(yt.length>=12&&all.find(x=>(" "+norm(x.name)+" ").includes(" "+yt+" ")))
+        ||all.find(x=>norm(x.name)===norm(title+".x"));
+      if(h){names[v]=h.name;save("names",names)}
+    }
+    if(h)return await use(h);
+    show_(all.length?"ما عرفت أي ملف لهالمحاضرة. اختاره مرة وحدة:":"ما في فيديوهات بهالمجلد.");
+    all.forEach(x=>btn(x.name,()=>{names[v]=x.name;save("names",names);use(x)}));
+  }catch(e){show_("ما قدرت أقرأ المجلد. اختاره من جديد.")}}
+change.onclick=async()=>{if(await choose()){show_("تمام، سكّر واضغط على المحاضرة.")}};
+close.onclick=()=>pl.close();pl.onclose=()=>video.pause();
 function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;
-  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.dataset.v=v;
-  b.onclick=()=>open(v);li.append(b);label()})}
+  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="افتح من ملفاتي";
+  b.onclick=()=>open(v,li.querySelector("span").textContent);li.append(b)})}
 new MutationObserver(add).observe(app,{childList:true});add();
-run("readonly",s=>s.getAllKeys()).then(k=>{k.forEach(x=>have.add(x));label()}).catch(()=>{});
-// بدون نت: الضغط على اسم الدرس بيشغّل الملف المحفوظ
-app.addEventListener("click",e=>{const a=e.target.closest("li a:not(.dl)");if(!a||navigator.onLine)return;
-  const v=a.parentElement.querySelector("a.dl")?.dataset.v;if(have.has(v)){e.preventDefault();open(v)}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 })();
 </script>
