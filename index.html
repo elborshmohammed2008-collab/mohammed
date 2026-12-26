@@ -154,7 +154,7 @@ const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/
 async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
   btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
   if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
-    btn("فتح باستخدام…",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
+    btn("فتح بمشغلي",()=>go("open"));btn("غيّر المشغل",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
     const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
   if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
     btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
