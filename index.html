@@ -128,16 +128,17 @@ async function files(d,depth=0,out=[]){for await(const h of d.values()){
 const norm=s=>s.toLowerCase().replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 let cur, ac, gain;
 const bar=document.createElement("div");bar.id="bar";bar.hidden=true;
-bar.innerHTML='<button type="button" data-s="-10">⏪ 10</button><button type="button" data-s="10">10 ⏩</button><label>السرعة <select>'+[.5,.75,1,1.25,1.5,1.75,2,2.5,3].map(x=>`<option value="${x}">${x}×</option>`).join("")+'</select></label><label>الصوت <input type="range" min="0" max="200" value="100"> <output>100%</output></label><button type="button" data-a="pip">نافذة صغيرة</button><button type="button" data-a="full">ملء الشاشة</button>';
+bar.innerHTML='<button type="button" data-s="-10">-10ث</button><button type="button" data-s="10">+10ث</button><button type="button" data-sp="-1" title="أبطأ">−</button><label>السرعة <select>'+[.5,.75,1,1.25,1.5,1.75,2,2.5,3].map(x=>`<option value="${x}">${x}×</option>`).join("")+'</select></label><button type="button" data-sp="1" title="أسرع">+</button><label>الصوت <input type="range" min="0" max="200" value="100"> <output>100%</output></label><button type="button" data-a="pip">نافذة صغيرة</button><button type="button" data-a="full">ملء الشاشة</button>';
 video.after(bar);
 const speed=bar.querySelector("select"),vol=bar.querySelector("input"),out=bar.querySelector("output");speed.value=1;
 function setVol(n){n=Math.max(0,Math.min(200,n));vol.value=n;out.textContent=n+"%";
   if(n>100&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();ac.createMediaElementSource(video).connect(gain).connect(ac.destination)}catch(e){ac=null}}
   if(ac){ac.resume();gain.gain.value=n/100;video.volume=1}else video.volume=Math.min(n,100)/100}
 const setSpeed=n=>{speed.value=n;video.playbackRate=+speed.value};
+const step=d=>{const i=Math.max(0,Math.min(speed.options.length-1,speed.selectedIndex+d));setSpeed(speed.options[i].value)};
 const full=()=>document.fullscreenElement?document.exitFullscreen():(video.requestFullscreen?video.requestFullscreen():video.webkitEnterFullscreen?.());
 vol.oninput=()=>setVol(+vol.value);speed.onchange=()=>setSpeed(speed.value);
-bar.onclick=e=>{const d=e.target.dataset;if(d.s)video.currentTime+=+d.s;
+bar.onclick=e=>{const d=e.target.dataset;if(d.sp)step(+d.sp);if(d.s)video.currentTime+=+d.s;
   if(d.a==="full")full();if(d.a==="pip")video.requestPictureInPicture?.().catch(()=>{})};
 pl.addEventListener("keydown",e=>{if(video.hidden||/SELECT|INPUT/.test(e.target.tagName))return;
   const k={" ":()=>video.paused?video.play():video.pause(),ArrowRight:()=>video.currentTime+=10,ArrowLeft:()=>video.currentTime-=10,
@@ -153,7 +154,7 @@ const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/
 async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
   btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
   if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
-    btn("افتح بمشغلي",()=>go("open"));btn("فتح باستخدام…",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
+    btn("فتح باستخدام…",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
     const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
   if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
     btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
@@ -172,13 +173,21 @@ async function open(v,title){
       if(h){names[v]=h.name;save("names",names)}
     }
     if(h)return await use(h);
-    show_(all.length?"ما عرفت أي ملف لهالمحاضرة. اختاره مرة وحدة:":"ما في فيديوهات بهالمجلد.");
-    all.forEach(x=>btn(x.name,()=>{names[v]=x.name;save("names",names);use(x)}));
+    pl.close();
+    point(v,all.length&&(()=>{show_("اختار ملف هالمحاضرة مرة وحدة:");all.forEach(x=>btn(x.name,()=>{names[v]=x.name;save("names",names);use(x)}))}));
   }catch(e){show_("ما قدرت أقرأ المجلد. اختاره من جديد.")}}
+// ما نزلت بعد: أشّر على زر التنزيل
+function point(v,pick){document.getElementById("tip")?.remove();
+  const t=app.querySelector('a.dl[data-v="'+v+'"]');if(!t)return;t.scrollIntoView({block:"center"});t.classList.add("spot");
+  const tip=document.createElement("div");tip.id="tip";tip.textContent="▲ نزّل من هنا للعمل أوفلاين";
+  if(pick){const b=document.createElement("button");b.type="button";b.textContent="الملف عندي";b.onclick=()=>{end();pick()};tip.append(b)}
+  document.body.append(tip);const r=t.getBoundingClientRect();
+  tip.style.top=r.bottom+scrollY+10+"px";tip.style.left=Math.max(8,Math.min(r.left+scrollX-60,innerWidth-tip.offsetWidth-8))+"px";
+  const end=()=>{tip.remove();t.classList.remove("spot")};setTimeout(end,7000)}
 change.onclick=async()=>{if(await choose()){show_("تمام، سكّر واضغط على المحاضرة.")}};
 close.onclick=()=>pl.close();pl.onclose=()=>video.pause();
 function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;
-  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="افتح من ملفاتي";
+  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="فتح أوفلاين";
   b.onclick=()=>open(v,li.querySelector("span").textContent);li.append(b)})}
 new MutationObserver(add).observe(app,{childList:true});add();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
@@ -202,8 +211,10 @@ document.querySelectorAll("dialog").forEach(d=>{const x=make("button","","✕");
 const pl=document.getElementById("pl"),v=pl&&pl.querySelector("video");
 if(v)addEventListener("keydown",e=>{if(!pl.open||v.hidden)return;
   const vol=pl.querySelector("#bar input"),setV=n=>{vol.value=n;vol.dispatchEvent(new Event("input"))};
+  const sp=d=>()=>pl.querySelector(`#bar [data-sp="${d}"]`).click();
   const k={Space:()=>v.paused?v.play():v.pause(),ArrowUp:()=>setV(+vol.value+10),ArrowDown:()=>setV(+vol.value-10),
-    ArrowRight:()=>v.currentTime+=10,ArrowLeft:()=>v.currentTime-=10}[e.code];
+    ArrowRight:()=>v.currentTime+=10,ArrowLeft:()=>v.currentTime-=10,
+    NumpadAdd:sp(1),Equal:sp(1),NumpadSubtract:sp(-1),Minus:sp(-1)}[e.code];
   if(k){e.preventDefault();e.stopImmediatePropagation();k()}},true);
 if(v)addEventListener("keyup",e=>{if(pl.open&&!v.hidden&&e.code==="Space")e.preventDefault()},true);
 // زر حدّث لما ينزل جديد
@@ -212,7 +223,7 @@ async function check(){try{const t=(await Promise.all(["api/lessons","api/transc
   if(!navigator.onLine)return;if(last===undefined)last=t;else if(t!==last)upd.hidden=false}catch(e){}}
 check();setInterval(check,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 // الجولة التعليمية
-const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل افتحها من ملفاتك، وبتشتغل بدون نت."],["li button.gm","بيدرس معك المحاضرات المفرّغة، حتى غير المدرجة على يوتيوب."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
+const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل اضغط «فتح أوفلاين»، وبتشتغل بدون نت."],["li button.gm","بيدرس معك المحاضرات المفرّغة، حتى غير المدرجة على يوتيوب."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
 function tour(){document.getElementById("tour")?.remove();let i=0;const box=make("div","tour"),p=make("p"),next=make("button","","التالي"),skip=make("button","","تخطي الشرح");box.append(p,next,skip);document.body.append(box);
   const clear=()=>document.querySelectorAll(".spot").forEach(x=>x.classList.remove("spot"));
   const end=()=>{clear();box.remove();try{localStorage.setItem("tour","1")}catch(e){}};
@@ -228,10 +239,10 @@ document.body.append(hi);hi.querySelector(".x").onclick=()=>hi.close();
 hi.onclick=e=>{if(e.target===hi){const r=hi.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hi.close()}};
 hi.onclose=tour;if(!seen)hi.showModal();
 // البحث وزر ترجمة السلايدات
-const top=make("div","top"),q=make("input"),res=make("div","res"),sl=make("a","","ترجمة السلايدات بدون نت");
+const top=make("div","top"),q=make("input"),res=make("div","res"),sl=make("a","slides","ترجم السلايدات بدون نت بضغطة زر");
 q.type="search";q.placeholder="🔍 ابحث عن أي درس";q.setAttribute("aria-label","ابحث عن أي درس");
 sl.href="https://dr-mutamayiz.pages.dev/";sl.target="_blank";sl.rel="noopener";
-top.append(q,sl,res);document.getElementById("app").before(top);
+top.append(q,res);document.getElementById("app").after(sl);document.getElementById("app").before(top);
 const norm=t=>t.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");
 q.oninput=()=>{res.textContent="";const w=norm(q.value.trim());if(w.length<2)return;const hits=[];
   C.forEach((c,k)=>c[3].split(";").forEach(x=>{if(x[0]==="#")return;const[t,id]=x.split("|");if(id&&norm(t+" "+c[0]).includes(w))hits.push([k,c[0],t,id])}));
@@ -253,5 +264,18 @@ html body #upd{bottom:70px;left:16px}html body #help{left:16px}
 #top a{padding:10px 16px;border-radius:999px;background:var(--a);color:var(--bg);font-weight:700;font-size:.85rem}
 #res{flex-basis:100%}html body #res button{width:100%;justify-content:flex-start;margin-bottom:6px;padding:8px 14px}
 html body main{padding-top:16px}
+</style>
+<style>
+html body::before,html body::after{display:none}
+html body .x{float:none;display:flex;position:sticky;margin:0 0 8px;font-size:1.1rem}
+html body .x::before{content:none}
+html body li button.mf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a72' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 9a15 15 0 0 1 4-2.6M22 9A15 15 0 0 0 10.7 5M12 20h.01'/%3E%3C/svg%3E")}
+html body #slides{display:block;width:fit-content;margin:0 auto 90px;padding:14px 24px;border-radius:999px;background:var(--a);color:var(--bg);font-weight:700}
+html body #top{padding-top:20px}
+#tip{position:absolute;z-index:30;background:#ffd43b;color:#2b1f00;font-weight:700;padding:10px 14px;border-radius:12px;max-width:92vw}
+html body #tip button{width:auto;min-height:34px;padding:0 10px;margin-inline-start:8px}
+@media(min-width:900px){html body main,html body #top{max-width:1100px}
+ html body li{flex-wrap:nowrap}html body li a:not(.dl){flex:1 1 180px}
+ html body li button.mf,html body li button.gm,html body li button.tr{width:auto;min-width:0;padding-inline:12px;white-space:nowrap}}
 </style>
 </body></html>
