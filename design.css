@@ -1,0 +1,622 @@
+
+:root{
+  --bg:#f4f8f7;
+  --bg2:#e7f2f0;
+  --card:#ffffff;
+  --ink:#0d2b29;
+  --muted:#476a67;
+  --line:#c4dbd7;
+  --a:#0b7a72;
+  --a2:#159a8e;
+  --cream:#fbf3e2;
+  --cream-line:#e7cfa0;
+  --cream-ink:#4a3510;
+  --dl-bg:#ffd43b;
+  --dl-ink:#2b1f00;
+  --ok:#168a4d;
+  --ok-bg:#147a44;
+  --pulse:#e63946;
+  --shadow:0 10px 28px rgba(13,43,41,.07);
+  --shadow-lg:0 22px 54px rgba(8,29,28,.26);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#091514;
+    --bg2:#0f2321;
+    --card:#122523;
+    --ink:#e6f4f1;
+    --muted:#95bab5;
+    --line:#244340;
+    --a:#4fd1c5;
+    --a2:#2bb5a8;
+    --cream:#2d2518;
+    --cream-line:#6e5831;
+    --cream-ink:#f7e4bc;
+    --dl-bg:#f4c430;
+    --dl-ink:#1d1500;
+    --ok:#27b36a;
+    --ok-bg:#19874e;
+    --pulse:#ff5c6c;
+    --shadow:0 12px 30px rgba(0,0,0,.38);
+    --shadow-lg:0 26px 64px rgba(0,0,0,.62);
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#091514;
+  --bg2:#0f2321;
+  --card:#122523;
+  --ink:#e6f4f1;
+  --muted:#95bab5;
+  --line:#244340;
+  --a:#4fd1c5;
+  --a2:#2bb5a8;
+  --cream:#2d2518;
+  --cream-line:#6e5831;
+  --cream-ink:#f7e4bc;
+  --dl-bg:#f4c430;
+  --dl-ink:#1d1500;
+  --ok:#27b36a;
+  --ok-bg:#19874e;
+  --pulse:#ff5c6c;
+  --shadow:0 12px 30px rgba(0,0,0,.38);
+  --shadow-lg:0 26px 64px rgba(0,0,0,.62);
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100dvh;
+  color:var(--ink);
+  font-family:Alexandria,Tahoma,sans-serif;
+  line-height:1.7;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--a) 13%, transparent), transparent 44%),
+    radial-gradient(circle at 90% 18%, color-mix(in srgb, var(--a2) 10%, transparent), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230b7a72' stroke-opacity='.055' stroke-width='1'%3E%3Cpath d='M48 14v68M14 48h68'/%3E%3Ccircle cx='48' cy='48' r='26' stroke-dasharray='3 5'/%3E%3C/g%3E%3C/svg%3E");
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* خط نبض قلب متحرك أعلى الصفحة */
+body::before{
+  content:"";
+  position:fixed;
+  inset-inline:0;
+  top:0;
+  height:42px;
+  z-index:40;
+  pointer-events:none;
+  background:
+    linear-gradient(to bottom, var(--bg), transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='36' viewBox='0 0 240 36'%3E%3Cpath d='M0 22h56l10-5 8 11 12-24 11 30 9-14 8 6h125' fill='none' stroke='%230b7a72' stroke-opacity='.25' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x center 6px / 240px 36px;
+}
+body::after{
+  content:"";
+  position:fixed;
+  top:0;
+  right:0;
+  width:240px;
+  height:42px;
+  z-index:41;
+  pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='36' viewBox='0 0 240 36'%3E%3Cpath d='M0 22h56l10-5 8 11 12-24 11 30 9-14 8 6h125' fill='none' stroke='%23e63946' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center 6px / 240px 36px;
+  filter:drop-shadow(0 0 6px color-mix(in srgb, var(--pulse) 45%, transparent));
+  animation:ecg-sweep 3.2s linear infinite;
+}
+@keyframes ecg-sweep{
+  0%{transform:translateX(28vw);opacity:.2}
+  12%{opacity:1}
+  88%{opacity:1}
+  100%{transform:translateX(-115vw);opacity:.2}
+}
+
+main{
+  max-width:940px;
+  margin:auto;
+  padding:46px 16px 64px;
+}
+
+h1{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--a);
+  font-size:clamp(1.45rem, 3.2vw, 2.05rem);
+  letter-spacing:-.01em;
+  margin:0 0 22px;
+  padding-bottom:12px;
+  border-bottom:2px solid color-mix(in srgb, var(--a) 22%, var(--line));
+}
+h1::before{
+  content:"";
+  width:14px;
+  height:14px;
+  flex:none;
+  border-radius:4px;
+  background:
+    linear-gradient(var(--card),var(--card)) center/6px 14px no-repeat,
+    linear-gradient(var(--card),var(--card)) center/14px 6px no-repeat,
+    var(--a);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--a) 16%, transparent);
+}
+
+h2{
+  font-size:1.08rem;
+  color:var(--a);
+  margin:22px 0 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h2::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:var(--a2);
+}
+
+small{display:block;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,dialog:focus-visible{
+  outline:3px solid var(--a);
+  outline-offset:2px;
+}
+
+/* بطاقات المساقات */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(154px,1fr));
+  gap:16px;
+}
+.c{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.c::after{
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  top:0;
+  height:3px;
+  background:linear-gradient(90deg,var(--a),var(--a2));
+  opacity:0;
+  transition:opacity .22s ease;
+}
+.c:hover{
+  transform:translateY(-4px);
+  border-color:var(--a);
+  box-shadow:0 16px 34px color-mix(in srgb, var(--a) 16%, transparent);
+}
+.c:hover::after{opacity:1}
+.pic{
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  font-size:3.2rem;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--a) 16%, var(--bg2)), var(--bg2));
+  border-bottom:1px solid var(--line);
+}
+.pic img{width:100%;height:100%;object-fit:cover}
+.c div+div{padding:11px 13px}
+.c b{display:block;font-size:.96rem;line-height:1.4}
+
+/* شريط الرجوع وملخص الإنجاز */
+.back{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+  padding:7px 16px;
+  color:var(--a);
+  font-weight:700;
+  font-size:.9rem;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  box-shadow:var(--shadow);
+  transition:transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.back::before{
+  content:"";
+  width:14px;
+  height:14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a72' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.back:hover{
+  transform:translateX(3px);
+  border-color:var(--a);
+  background:color-mix(in srgb, var(--a) 8%, var(--card));
+}
+
+.sum{
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--a) 7%, var(--card)), var(--card));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:14px 16px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow);
+}
+progress{
+  display:block;
+  width:100%;
+  height:12px;
+  margin-top:8px;
+  border:0;
+  border-radius:999px;
+  overflow:hidden;
+  background:color-mix(in srgb, var(--a) 14%, var(--line));
+  accent-color:var(--ok);
+}
+progress::-webkit-progress-bar{
+  background:color-mix(in srgb, var(--a) 14%, var(--line));
+  border-radius:999px;
+}
+progress::-webkit-progress-value{
+  background:linear-gradient(90deg,var(--ok-bg),var(--ok));
+  border-radius:999px;
+}
+progress::-moz-progress-bar{
+  background:linear-gradient(90deg,var(--ok-bg),var(--ok));
+  border-radius:999px;
+}
+
+/* قائمة الدروس */
+ol{list-style:none;padding:0;margin:0;counter-reset:n}
+li{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+  align-items:stretch;
+}
+li a{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:1 1 250px;
+  min-width:0;
+  margin:0;
+  padding:12px 15px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:var(--shadow);
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+li a::before{
+  counter-increment:n;
+  content:counter(n);
+  display:grid;
+  place-items:center;
+  min-width:28px;
+  height:28px;
+  border-radius:9px;
+  background:color-mix(in srgb, var(--a) 13%, var(--card));
+  color:var(--a);
+  font-weight:700;
+  font-size:.85rem;
+}
+li span{
+  unicode-bidi:plaintext;
+  flex:1;
+  min-width:0;
+  text-align:start;
+  overflow-wrap:anywhere;
+}
+
+/* 4. الدرس بارز بلون بيج ومعه عبارة "اضغط هنا" */
+li a:not(.dl){
+  background:var(--cream);
+  border-color:var(--cream-line);
+  color:var(--cream-ink);
+}
+li a:not(.dl)::after{
+  content:"اضغط هنا";
+  flex:none;
+  font-size:.74rem;
+  font-weight:700;
+  padding:3px 10px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a) 14%, var(--card));
+  color:var(--a);
+  border:1px solid color-mix(in srgb, var(--a) 30%, transparent);
+  white-space:nowrap;
+}
+li a:not(.dl):hover{
+  transform:translateY(-2px);
+  border-color:var(--a);
+  box-shadow:0 12px 24px color-mix(in srgb, var(--a) 14%, transparent);
+}
+
+/* 5. زر التنزيل أصفر ومعه أيقونة سهم تنزيل للأسفل */
+li a.dl{
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:68px;
+  min-height:46px;
+  padding:6px 8px;
+  border-radius:12px 12px 20px 20px;
+  background:var(--dl-bg);
+  border:1px solid color-mix(in srgb, var(--dl-bg) 70%, #000);
+  color:var(--dl-ink);
+  font-size:.8rem;
+  font-weight:700;
+  box-shadow:0 6px 14px color-mix(in srgb, var(--dl-bg) 35%, transparent);
+  transition:transform .16s ease, filter .16s ease;
+}
+li a.dl::before{content:none;counter-increment:none}
+li a.dl::after{
+  content:"";
+  width:15px;
+  height:15px;
+  flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b1f00' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v13M6 12l6 6 6-6M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+li a.dl:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.04);
+}
+
+/* أزرار متناسقة الحجم بأشكال متنوعة */
+button{
+  font:inherit;
+  font-size:.8rem;
+  font-weight:700;
+  min-height:44px;
+  width:112px;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card);
+  color:var(--ink);
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.05);
+  transition:transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+button:hover{
+  transform:translateY(-1px);
+  border-color:var(--a);
+}
+
+/* 7. زر "أكملت الدرس" يمين الدرس، وحالته aria-pressed=true خضراء */
+li button[data-k]{
+  order:-1;
+  width:116px;
+  border-radius:14px 22px 22px 14px;
+}
+button[aria-pressed=true]{
+  background:var(--ok-bg);
+  border-color:var(--ok);
+  color:#fff;
+  box-shadow:0 6px 16px color-mix(in srgb, var(--ok) 35%, transparent);
+}
+li button[data-k][aria-pressed=true]::before{
+  content:"✓";
+  font-size:.9rem;
+}
+
+/* 6. زر "افتح من ملفاتي" عليه يد على يمين النص تشير إليه */
+li button.mf{
+  width:136px;
+  border-radius:22px 12px 12px 22px;
+  background:color-mix(in srgb, var(--a) 9%, var(--card));
+  border-color:color-mix(in srgb, var(--a) 35%, var(--line));
+  color:var(--a);
+}
+li button.mf::before{
+  content:"";
+  width:16px;
+  height:16px;
+  flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a72' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v7M10 10.5V6a2 2 0 0 0-4 0v8l-2-2a1.7 1.7 0 0 0-2.4 2.4L7 20a5 5 0 0 0 4.2 2H16a5 5 0 0 0 5-5v-4a2 2 0 0 0-4 0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* أزرار التفريغ والذكاء الاصطناعي */
+button.tr{
+  width:auto;
+  min-width:96px;
+  padding-inline:14px;
+  border-radius:999px;
+  color:var(--a);
+  background:color-mix(in srgb, var(--a) 10%, var(--card));
+  border-color:color-mix(in srgb, var(--a) 35%, var(--line));
+}
+button.gm{
+  width:auto;
+  min-width:110px;
+  padding-inline:14px;
+  border-radius:10px 20px 10px 20px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  border-color:transparent;
+}
+
+/* 9. أزرار الأدوات: التحديث، المساعدة، الإغلاق، الجولة، والبقعة المضيئة */
+#upd,#help{
+  position:fixed;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  z-index:35;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  padding:0;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:var(--shadow-lg);
+}
+#upd{
+  left:16px;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+}
+#help{
+  left:74px;
+  background:linear-gradient(135deg,#1d4ed8,#0284c7);
+}
+#upd::before,#help::before{
+  content:"";
+  width:20px;
+  height:20px;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+}
+#upd::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36'/%3E%3Cpath d='M21 3v6h-6'/%3E%3C/svg%3E");
+}
+#help::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2.5-2.5 4.5'/%3E%3Ccircle cx='12' cy='17.5' r='1' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+.x{
+  position:sticky;
+  top:0;
+  float:left;
+  z-index:10;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  padding:0;
+  background:color-mix(in srgb, var(--pulse) 14%, var(--card));
+  border:1px solid color-mix(in srgb, var(--pulse) 45%, var(--line));
+  color:var(--pulse);
+  box-shadow:0 6px 16px rgba(0,0,0,.14);
+}
+.x::before{
+  content:"";
+  width:18px;
+  height:18px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e63946' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.x:hover{
+  background:var(--pulse);
+  border-color:var(--pulse);
+}
+.x:hover::before{filter:brightness(10)}
+
+.spot{
+  position:fixed;
+  z-index:48;
+  pointer-events:none;
+  border-radius:18px;
+  border:2px solid var(--a);
+  box-shadow:0 0 0 9999px rgba(6,18,18,.62), 0 0 28px color-mix(in srgb, var(--a) 65%, transparent);
+  transition:all .28s ease;
+}
+#tour{
+  position:fixed;
+  z-index:49;
+  max-width:min(380px,92vw);
+  padding:16px 18px;
+  border-radius:18px;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid color-mix(in srgb, var(--a) 45%, var(--line));
+  box-shadow:var(--shadow-lg);
+}
+#tour button{
+  width:auto;
+  min-width:84px;
+  padding-inline:14px;
+  border-radius:999px;
+}
+
+/* 8. المشغل الفني الأنيق */
+dialog{
+  width:min(740px,94vw);
+  max-height:86vh;
+  padding:18px 20px;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow-lg);
+}
+dialog::backdrop{
+  background:rgba(5,16,16,.66);
+  backdrop-filter:blur(6px);
+}
+dialog#pl{
+  padding:14px;
+  background:linear-gradient(180deg,#0f1f1e,#091212);
+  color:#eef8f6;
+  border-color:color-mix(in srgb, var(--a) 40%, #244340);
+}
+dialog#pl iframe,dialog#pl video{
+  width:100%;
+  aspect-ratio:16/9;
+  border:0;
+  border-radius:14px;
+  background:#050a0a;
+}
+#bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+}
+#bar button{
+  width:46px;
+  height:46px;
+  min-height:46px;
+  padding:0;
+  border-radius:50%;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.22);
+  color:#eef8f6;
+  box-shadow:none;
+}
+#bar button:hover{
+  background:var(--a);
+  border-color:var(--a);
+  color:#071918;
+  transform:scale(1.06);
+}
+#tx{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* الجوال أولاً */
+@media(max-width:600px){
+  main{padding:44px 12px 92px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  li{gap:6px}
+  li a:not(.dl){flex:1 1 100%}
+  li button[data-k],li button.mf{flex:1 1 46%;width:auto}
+  li a.dl{width:64px}
+}
+
+/* احترام تقليل الحركة */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+  body::after{display:none}
+}
