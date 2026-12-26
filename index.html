@@ -100,7 +100,8 @@ li button.gm{width:auto;padding-inline:10px;font-weight:700}
 li button.gm::before{content:"✨ "}
 li button.mf{width:auto;padding-inline:10px}
 li{flex-wrap:wrap}li a:not(.dl){min-width:180px}
-#pl video{width:100%;max-height:65vh}
+#pl video{width:100%;max-height:60vh}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#bar[hidden]{display:none}#bar button,#bar select{width:auto;padding:6px 10px}
 </style>
 <script>
 // إذن واحد لمجلد المحاضرات، وبعدها كل زر بيلاقي ملفه
@@ -118,18 +119,46 @@ pl.innerHTML='<p></p><div></div><video controls playsinline hidden></video><butt
 document.body.append(pl);
 const note=pl.querySelector("p"),box=pl.querySelector("div"),video=pl.querySelector("video"),[change,close]=pl.querySelectorAll(":scope>button");
 const btn=(text,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.style.cssText="width:auto;margin:4px;padding:8px 12px";b.onclick=fn;box.append(b)};
-const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hidden=true;if(!pl.open)pl.showModal()};
+const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hidden=bar.hidden=true;if(!pl.open)pl.showModal()};
 async function choose(){
   if(!window.showDirectoryPicker){show_("متصفحك ما بيدعم إذن المجلدات. جرّب آخر نسخة من كروم.");return false}
   try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names",names);return true}catch(e){return false}}
 async function files(d,depth=0,out=[]){for await(const h of d.values()){
   if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push(h)}else if(depth<2)await files(h,depth+1,out)}return out}
 const norm=s=>s.toLowerCase().replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-async function use(h){const f=await h.getFile();show_(h.name);
-  btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.src=URL.createObjectURL(f);video.hidden=false;video.play().catch(()=>{})});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))
-    btn("افتح بمشغل تاني (VLC)",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
+let cur, ac, gain;
+const bar=document.createElement("div");bar.id="bar";bar.hidden=true;
+bar.innerHTML='<button type="button" data-s="-10">⏪ 10</button><button type="button" data-s="10">10 ⏩</button><label>السرعة <select>'+[.5,.75,1,1.25,1.5,1.75,2,2.5,3].map(x=>`<option value="${x}">${x}×</option>`).join("")+'</select></label><label>الصوت <input type="range" min="0" max="200" value="100"> <output>100%</output></label><button type="button" data-a="pip">نافذة صغيرة</button><button type="button" data-a="full">ملء الشاشة</button>';
+video.after(bar);
+const speed=bar.querySelector("select"),vol=bar.querySelector("input"),out=bar.querySelector("output");speed.value=1;
+function setVol(n){n=Math.max(0,Math.min(200,n));vol.value=n;out.textContent=n+"%";
+  if(n>100&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();ac.createMediaElementSource(video).connect(gain).connect(ac.destination)}catch(e){ac=null}}
+  if(ac){ac.resume();gain.gain.value=n/100;video.volume=1}else video.volume=Math.min(n,100)/100}
+const setSpeed=n=>{speed.value=n;video.playbackRate=+speed.value};
+const full=()=>document.fullscreenElement?document.exitFullscreen():(video.requestFullscreen?video.requestFullscreen():video.webkitEnterFullscreen?.());
+vol.oninput=()=>setVol(+vol.value);speed.onchange=()=>setSpeed(speed.value);
+bar.onclick=e=>{const d=e.target.dataset;if(d.s)video.currentTime+=+d.s;
+  if(d.a==="full")full();if(d.a==="pip")video.requestPictureInPicture?.().catch(()=>{})};
+pl.addEventListener("keydown",e=>{if(video.hidden||/SELECT|INPUT/.test(e.target.tagName))return;
+  const k={" ":()=>video.paused?video.play():video.pause(),ArrowRight:()=>video.currentTime+=10,ArrowLeft:()=>video.currentTime-=10,
+    ArrowUp:()=>setVol(+vol.value+10),ArrowDown:()=>setVol(+vol.value-10),f:full,
+    "]":()=>setSpeed(Math.min(3,video.playbackRate+.25)),"[":()=>setSpeed(Math.max(.5,video.playbackRate-.25))}[e.key];
+  if(k){e.preventDefault();k()}});
+// يتذكر وين وقفت
+video.ontimeupdate=()=>{if(video.currentTime>5)try{localStorage.setItem("pos-"+video.dataset.v,video.duration-video.currentTime<15?0:video.currentTime)}catch(e){}};
+video.onloadedmetadata=()=>{let t=0;try{t=+localStorage.getItem("pos-"+video.dataset.v)}catch(e){}if(t)video.currentTime=t;video.playbackRate=+speed.value};
+video.onerror=()=>{if(video.getAttribute("src"))note.textContent="المتصفح ما بيدعم صيغة هالملف، افتحه بمشغلك."};
+const win=/Windows/i.test(navigator.userAgent), mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
+  btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
+  if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
+    btn("افتح بمشغلي",()=>go("open"));btn("اعرض في مجلدي",()=>go("show"));
+    const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
+  if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
+    btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
 async function open(v,title){
+  cur=v;
   if(!dir&&!await choose())return;
   try{
     if(await dir.queryPermission()!=="granted"&&await dir.requestPermission()!=="granted")return;
