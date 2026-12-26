@@ -153,7 +153,7 @@ const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/
 async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
   btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
   if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
-    btn("افتح بمشغلي",()=>go("open"));btn("اعرض في مجلدي",()=>go("show"));
+    btn("افتح بمشغلي",()=>go("open"));btn("فتح باستخدام…",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
     const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
   if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
     btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
@@ -182,6 +182,46 @@ function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector(
   b.onclick=()=>open(v,li.querySelector("span").textContent);li.append(b)})}
 new MutationObserver(add).observe(app,{childList:true});add();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+})();
+</script>
+<style>
+.x{position:sticky;top:0;float:right;width:36px;height:36px;font-size:1.1rem;z-index:2}
+#upd,#help{position:fixed;left:12px;bottom:12px;width:auto;padding:10px 16px;z-index:5}#upd{bottom:64px}
+.spot{outline:4px solid #f5b301;outline-offset:3px}
+#tour{position:fixed;inset:auto 12px 12px;max-width:420px;margin:auto;background:var(--card);border:2px solid #f5b301;border-radius:14px;padding:14px;z-index:20}#tour button{width:auto;padding:8px 14px;margin-inline-end:8px}
+</style>
+<script>
+(()=>{
+const make=(tag,id,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;if(tag==="button")e.type="button";return e};
+// زر X وإغلاق بالضغط خارج النافذة
+document.querySelectorAll("dialog").forEach(d=>{const x=make("button","","✕");x.className="x";x.setAttribute("aria-label","إغلاق");x.onclick=()=>d.close();d.prepend(x);
+  let out=false;const outside=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  d.addEventListener("pointerdown",e=>out=e.target===d&&outside(e));
+  d.addEventListener("click",e=>{if(out&&e.target===d&&outside(e))d.close()})});
+// الكيبورد: مسافة وأسهم، وين ما كان المؤشر
+const pl=document.getElementById("pl"),v=pl&&pl.querySelector("video");
+if(v)addEventListener("keydown",e=>{if(!pl.open||v.hidden)return;
+  const vol=pl.querySelector("#bar input"),setV=n=>{vol.value=n;vol.dispatchEvent(new Event("input"))};
+  const k={Space:()=>v.paused?v.play():v.pause(),ArrowUp:()=>setV(+vol.value+10),ArrowDown:()=>setV(+vol.value-10),
+    ArrowRight:()=>v.currentTime+=10,ArrowLeft:()=>v.currentTime-=10}[e.code];
+  if(k){e.preventDefault();e.stopImmediatePropagation();k()}},true);
+if(v)addEventListener("keyup",e=>{if(pl.open&&!v.hidden&&e.code==="Space")e.preventDefault()},true);
+// زر حدّث لما ينزل جديد
+let last;const upd=make("button","upd","🔄 في محاضرات جديدة، حدّث");upd.hidden=true;upd.onclick=()=>location.reload();document.body.append(upd);
+async function check(){try{const t=(await Promise.all(["api/lessons","api/transcript"].map(u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()})))).join("|");
+  if(!navigator.onLine)return;if(last===undefined)last=t;else if(t!==last)upd.hidden=false}catch(e){}}
+check();setInterval(check,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+// الجولة التعليمية
+const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل افتحها من ملفاتك، وبتشتغل بدون نت."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
+function tour(){document.getElementById("tour")?.remove();let i=0;const box=make("div","tour"),p=make("p"),next=make("button","","التالي"),skip=make("button","","تخطي الشرح");box.append(p,next,skip);document.body.append(box);
+  const clear=()=>document.querySelectorAll(".spot").forEach(x=>x.classList.remove("spot"));
+  const end=()=>{clear();box.remove();try{localStorage.setItem("tour","1")}catch(e){}};
+  const show=()=>{clear();if(i>0&&!location.hash.startsWith("#c"))location.hash="#c0";
+    setTimeout(()=>{const t=document.querySelector(steps[i][0]);t?.classList.add("spot");t?.scrollIntoView({block:"center"})},100);
+    p.textContent=steps[i][1];next.textContent=i===steps.length-1?"تمام":"التالي"};
+  next.onclick=()=>++i<steps.length?show():end();skip.onclick=end;location.hash="#home";show()}
+const help=make("button","help","؟ ابدأ الجولة");help.onclick=tour;document.body.append(help);
+let seen;try{seen=localStorage.getItem("tour")}catch(e){}if(!seen)tour();
 })();
 </script>
 </body></html>
