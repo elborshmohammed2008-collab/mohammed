@@ -1,346 +1,94 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>شروحات مساقاتي</title>
-<meta name="claude:search" content="موقع دروس عربي: شبكة مساقات جامعية، كل مساق يفتح قائمة فيديوهات يوتيوب مرتبة. يمكن اختيار مساق وفتح دروسه.">
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملفات الطب البشري دفعه 2008</title>
 <style>
-:root{--bg:#eef3f2;--card:#fff;--ink:#10302e;--line:#c9d9d6;--a:#0d6e68;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1c1b;--card:#162a28;--ink:#e3f1ee;--line:#2b4744;--a:#63cfc3;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0e1c1b;--card:#162a28;--ink:#e3f1ee;--line:#2b4744;--a:#63cfc3;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,Tahoma,sans-serif;line-height:1.7}
-main{max-width:900px;margin:auto;padding:24px 16px}h1{color:var(--a);margin:0 0 20px}
+:root{--bg:#eef3f2;--card:#fff;--ink:#10302e;--line:#c9d9d6;--a:#0d6e68;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1c1b;--card:#162a28;--ink:#e3f1ee;--line:#2b4744;--a:#63cfc3}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,sans-serif;line-height:1.7}
+main{max-width:1000px;margin:auto;padding:24px 16px}h1,h2,.back{color:var(--a)}a{color:inherit;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--a)}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.c:hover,li a:hover{border-color:var(--a)}
-.pic{aspect-ratio:1;display:grid;place-items:center;font-size:3.2rem;background:var(--line)}
-.pic img{width:100%;height:100%;object-fit:cover}
-.c div+div{padding:10px 12px}.c b{display:block;font-size:.95rem}small{opacity:.75}
-ol{list-style:none;padding:0;counter-reset:n}li a{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px}
-li a::before{counter-increment:n;content:counter(n);color:var(--a);font-weight:700;min-width:2ch}
-li span{unicode-bidi:plaintext;flex:1;text-align:start}h2{font-size:1.05rem;color:var(--a)}
-.back{display:inline-block;margin-bottom:12px;color:var(--a);font-weight:700}
-progress{display:block;width:100%;accent-color:#1f9d55}small{display:block}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
-li{display:flex;gap:8px;margin-bottom:8px;align-items:stretch}li a{flex:1;margin:0;min-width:0}li span{min-width:0;overflow-wrap:anywhere}
-button{font:inherit;font-size:.8rem;width:98px;flex:none;border:1px solid var(--line);border-radius:10px;background:#fff;color:#10302e;cursor:pointer}
-button[aria-pressed=true]{background:#1a7f45;border-color:#1a7f45;color:#fff}
-li a.dl{flex:none;align-items:center;justify-content:center;width:58px;padding:4px;font-size:.8rem;font-weight:700;color:var(--a)}li a.dl::before{content:none;counter-increment:none}
-button.tr{width:auto;padding-inline:8px;color:#0d6e68;font-weight:700}
-dialog{width:min(700px,94vw);max-height:85vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}#tx{white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><main id="app"></main><script>
-// لإضافة صورة: ضع رابطها (data URI) في الخانة الثالثة لكل مساق
-const C=[
-["مصطلحات طبية","🩺","",`Introduction 1a|VqGjYRtF74U;Introduction 1b|tGZP-6uaPWo;Introduction 2|IFOxrsavwkA;Git 1|UChS8EV7SFE;Git 2|TgfR-9FKPRI;Git 3|8DB6eMARHik;Git 4|ka2Fp4_ICXI;Respiratory 1a|sIpSYbeyvFE;Respiratory 1b|CWcxyNnjXP0;Respiratory 2|n1An4Vj6LkM`],
-["فلسطين الأرض والإنسان","🫒","",[["الفصل الثاني فلسطين خلال التاريخ القديم والإسلامي","sqWJ2VOoNpM Bu2FfVnXNLQ 5dOx3dTq6HI OLJCaUQWc6Y R1ziOiKC6pQ"],["الفصل الثالث فلسطين أثناء الحرب العالمية الأولى","Ncik07BTLPc xmfMgy0FBEs Q0-iFrqMsFg unYNl6UjbHE fCKjKE8xf4Y h-IBNwRIrBs"],["تطور القضية الفلسطينية بعد هزيمة عام 1948","TeqyFOk4tnc"],["القضية الفلسطينية ما بعد عهد (الشقيري) وحتى عام 1969","1EXeAluioYw ieJLxJcayv8"],["القضية الفلسطينية والحل المرحلي عام 1974","TtW-SjjRKcY LYMGhOlI_70"]].map(([t,v])=>v.split(" ").map((i,k)=>t+" ("+(k+1)+")|"+i).join(";")).join(";")],
-["فيزياء طبية","⚛️","",`Introductory lecture|T1S79n_3f-o;Lecture 1_Chapter 1|FJK1z3GqztU;Lecture 2_Chapter 1|L6Heg7rXooY;Lecture 3_Chapter 1|B8ae9rhvvsg;Lecture 4_Chapter 1|Y7vY0MSxWVg;Lecture 5_Chapter 1|gfWV8LEXB7U;Zoom Meeting 1|h-pvWv4dN1Q;Problem Solving Last year|gzKEHJhNz1M;Chapter 2_Lecture 1|CM-u6J2N5EE;Chapter 2_Lecture 2|U8zhx_zu1Q4;Chapter 2_Lecture 3|2Mi4hFUbBjY;Chapter 2_Lecture 4|bro5Dx9Je48;Chapter 2_Lecture 5|2TAVUAF7AQ4;Chapter 3_Lecture 1|ytMNmzlTITQ;ZoomDiscussion_Chapter 2|voA9adRCR_w;Chapter 3_Lecture 2|g2s6yMv46D4;Chapter 3_Lecture 3|DS2mUGxOlo0;Chapter 4_Lecture 1|sEea_iNb4cU;Chapter 4_Lecture 2|5xrZt1Rkxhg;Chapter 4_lecture 2|Hi7cu417avo;Chapter 4_lecture 4|8rHJx4qpWMU;Lecture 5 _ chapter 4|fsFXv2jzfEQ;Lecture 1_chapter 5|ZNc2INia080;Zoom Meeting Chapter 3 and 4|U63Cq2b9RuU;Chapter 5_Lecture 2|Wno4kzaS32I`],
-["كيمياء عامة","🧪","",`Lecture 1 (Metals associated in the biosystem)|SPpbrkM_Ksc;Lecture 2 (Periodic table trends)|MuokYWHo8Ys;Lecture (Hybridization)|YGHyHL3Boa0;Lewis dot structure|USbIDFPQSZY;Bonds and Forces video|lOo3SG47dAE;Solubility Part 1|i-hjI54fTpg;Solubility Part 2|fC4nkbH1JKU;Redox Part 1|wxarF9YK_eg;Redox Part 2|b5kOyEKYxGE;Free Radicals|HrY8e0TWeYU;Acidity and Basicity (Acidity)|WpAgKF8QyB8;Acidity and Basicity (Basicity)|Qp7JnSXV5cQ`],
-["كيمياء عامة عملي","⚗️","",`Lab.(1): Safety Rules|vXdxfy23caw;Lab.(2): Boiling Point determination Part (1)|jKGesR4CpLE;Lab.(2): Boiling Point determination Part (2)|QkHbS5aa7g4;Lab.(3): Melting Point Part (1)|XMd26jH-4V0;Lab.(2): Melting point part (3)|IuIY7hpCkLQ;Lab.(4): Formula of Hydrate part{1}|VQcL4N1OLz0;Lab.(4): Formula of Hydrate part {2}|oE3CHdqvjFM;Lab. (5): Empirical formula of MgO part (1)|QCTh6bYVW_I;Lab. (5): Empirical formula of MgO part (2)|wk0X14Cbk2M;Lab(6): Limiting Reactant part (1)|_K_ofKAf9QI;Lab(6): Limiting Reactant part (2)|d0wT-VMxYo4;Lab(7): Molar Mass of Volatile Liquid|Bt6HcqPrH7Y;Lab. (8): Acid - Base Titration (Analysis of Aspirin)|rQQsoOxW9lk`],
-["كيمياء عضوية","⬡","","5PKarAzUSqw IkdYXKTac40 TI1E7qYsYpo BQqTd_n12mU Lqg6cDcqzEo 5usakxxMQYA 0HLnUyjNL7Q cq1w8jN_XRE kr42id-GECY miLAOVPWXPg 1yuy-6oZsQc QGxWv4Xd0hA oPaXlMySdEU KZmm074FPdY AVaxZcslSzE oaBQYClwDlw WnL7a40TJfk ekfiC91CxaE 7JJL-JOpWNc tCsYNUMPvIs 3uomNLk2spw ft0R8kxSfwA _n32-FKJe4I HL2aoFOr9Lg btAOm0whr-c qVyh5eCXfyo Z-d_onzknM0 S0b1OrP_9RQ ax1DbcrAfVo 3ihyiZqZsu8".split(" ").map((i,k)=>"محاضرة "+(k+1)+"|"+i).join(";")],
-["كيمياء عضوية عملي","🔬","",`Lab(1): Safety Rules|vXdxfy23caw;Lab.(2): Simple Distillation|ePHVv-H0hSM;Lab.(3): purification of liquid part {1}|OS9jDXcDTPY;Lab.(3): purification of liquid part {2}|vgaG56onU_Y;Lab.(4): Fractional Distillation|BngCFtfRNLY;Lab. (5): Recrystallization|_SSD5vAwr9o;Lab.(6) Extraction|0KSzPa-ijlM;Lab.(7): Preparation of Acetanilide|JG1OCmLQQrE`],
-["مهارات الاتصال","💬","",`Lecture 1|33wgM3azuoU;Lecture 2|Ns4EnkAd9w8;Lecture 3|8n0Xh0-z-_8;Lecture 4|Pg3JaM-sLOY;Lecture 5|J6H5DgHFKgI;Lecture 6|TisuOizFZ1k`],
-["الإسعافات الأولية","⛑️","",`First aid lecture 1|vWIQBjO_JgY;Primary survey|HfkARdLprVs;Secondary survey|uA-Bh9XkP_U;Airway problems 1a|XB9omdqVlto;Airway problems 1b|4WMDYPGocVQ;Airway problems 2|sjcY58PQf0k;Drowning|9ype8BP7WkI`],
-["أحياء عامة","🧬","","JjQ9yGoN6VA m_mSlJZBHAM 8e-sp1c413w Lh4To35Fc9g RbQFk3x5lgA NprFijVcifA SvNXc_WYu3E y7dHwByHDz0 S9f7EqIxLn4 IZKxWXyrBiM UGkKJRMz9DM 4HoURxGxPyo roeG2DVUucM 8HaLFWWVUBk 7aRg36FvqkQ WhuboxaEjRQ".split(" ").map((i,k)=>"Lecture #"+(k+1)+"|"+i).join(";")],
-["أحياء عملي","🦠","",`#أدوات المختبر;The ABSOLUTE BEST Way to Master Laboratory Equipment Vocabulary|wulM5hQI_NI;lab instrument|jJlC4MLfu10;#المجهر (Microscopy);Practical Microscopy Detailed|r1EYgKRpvkQ;Microscopes and How to Use a Light Microscope|tVcEEw6qbBQ;#النظام المتري (Metric System);Practical Metric System|3xWMsxJYHCA;The Metric System - Basic Introduction|0KiBYgx-30U;#الأنسجة وعلم النسج;Histology of Animal Tissues|5pPXDUfye7o;Body Tissues (the 4 Types)|5j8j7BhCCEg;epithelial tissue|c23DktyOhEU;Connective tissue|bVRybTXFCP0;#الجزيئات الحيوية والاختبارات الكيميائية;macromolecules identification|tZ0fWMfJ3PM;Qualitative Tests for Carbohydrates (Biochemistry)|rKng5-ij6kQ;protein identification|mFTiw9a_k1k;Qualitative Tests for Proteins|6YPWipP-Qe8;#فصائل الدم (Blood Grouping);blood group|BZQBJhozYh0;Abo Blood Grouping Test Procedure|iSADEOvYAhI;#الاسموزية (Osmosis);osmosis|gGccQjSl204`]];
-IMG=["img/c0.webp", "img/c1.webp", "img/c2.webp", "img/c3.webp", "img/c4.webp", "img/c5.webp", "img/c6.webp", "img/c7.webp", "img/c8.webp", "img/c9.webp", "img/c10.webp"];IMG.forEach((u,k)=>C[k][2]=u);
-const KEY="done-v1";let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const ids=k=>C[k][3].split(";").filter(x=>x[0]!="#").map(x=>k+":"+x.split("|")[1]);
-const stat=k=>{const a=ids(k);return[a.filter(i=>D[i]).length,a.length]};
-const bar=(d,n)=>`<progress max="${n}" value="${d}"></progress><small>أكملت ${d} من ${n} · باقي ${n-d}</small>`;
-const top1=(d,n)=>`<div class="sum">${bar(d,n)}</div>`;
-const EX="extra-v1";let X={};try{X=JSON.parse(localStorage.getItem(EX))||{}}catch(e){}
-// يحط "الدرس (2)" بعد الجزء اللي قبله، مش بآخر القائمة
-function place(j,title,id){const part=t=>{const m=t.match(/^(.*?)\s*\((\d+)\)\s*$/);return[(m?m[1]:t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""),m?+m[2]:1,!!m]};
-const a=C[j][3].split(";"),[base,n,numbered]=part(title);let at=-1;
-if(numbered)a.forEach((x,i)=>{if(x[0]==="#")return;const[b,p]=part(x.split("|")[0]);if(b===base&&p<n)at=i});
-a.splice(at<0?a.length:at+1,0,title+"|"+id);C[j][3]=a.join(";")}
-function merge(k,list){const added=[];for(const l of list){const id=String(l.id),title=String(l.title).replace(/[;|<>&#"]/g," ").trim()||"درس جديد";const j=(k===3||k===5)&&/^\s*lab/i.test(title)?k+1:k;if(!/^[\w-]{11}$/.test(id)||ids(j).includes(j+":"+id))continue;place(j,title,id);added.push({id,title})}return added}
-[[0,"Genitourinary 1a","At7-NiAykRM"],[0,"Genitourinary 1b","GWIcVhI7Zxs"],[0,"Genitourinary 2","DMb_uPV4R-0"],[7,"Lecture 7","R77lW9kbEec"],[7,"Lecture 8","i9GSkytxrR0"],[8,"Burns","un71wr2MR24"],[9,"Lecture 17","70sPA0yo7vA"],[9,"lecture 18","hair7yJJNZg"]].forEach(([c,title,id])=>merge(c,[{title,id}]));
-let T=new Set();
+.c,li a,input{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.c{overflow:hidden;text-align:center;padding-bottom:6px}.c img{width:100%;aspect-ratio:1;object-fit:cover}
+ul{list-style:none;padding:0}li a{display:block;padding:11px 14px;margin-bottom:8px;overflow-wrap:anywhere}small{opacity:.7;display:block}
+input{box-sizing:border-box;width:100%;padding:10px 16px;font:inherit;color:inherit;margin-bottom:16px}
+.c{position:relative}.badge{position:absolute;top:8px;right:8px;min-width:28px;height:28px;border-radius:14px;background:#25d366;color:#fff;font-weight:700;display:grid;place-items:center}
+li a{display:flex;gap:12px}li a b{color:var(--a)}li a span{flex:1;min-width:0}em{font-style:normal;background:#25d366;color:#fff;border-radius:10px;padding:0 8px;height:fit-content}
+#upd{position:fixed;left:12px;bottom:12px;padding:12px 18px;border:0;border-radius:999px;background:var(--a);color:var(--bg);font:inherit;font-weight:700}#upd[hidden]{display:none}
+li{margin-bottom:12px}li a{margin-bottom:4px}.act{display:flex;gap:8px}.act>*{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px;font:inherit;color:var(--a);cursor:pointer}
+.ok{background:var(--a)!important;color:var(--bg)!important}details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+</style></head><body><main><h1>ملفات الطب البشري دفعه 2008</h1>
+<a href="https://dr-mutamayiz.pages.dev/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-bottom:16px;padding:12px;border-radius:12px;background:var(--a);color:var(--bg);font-weight:700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:middle;margin-inline-end:6px"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 9a15 15 0 0 1 4-2.6M22 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg>ترجمة لملفاتك<small>انقر على الكلمة لترجمتها، مع بطاقات حفظ</small></a>
+<details><summary>📥 بدك تفتح ملفاتك بدون نت؟ اضغط هون</summary>
+<p><b>أولاً: وإنت على النت</b></p>
+<ol><li>سجّل دخول على حسابك في مودل (الملفات محفوظة هناك).</li>
+<li>افتح المساق هون، واضغط <b>تنزيل</b> جنب كل ملف بدك إياه.</li>
+<li><b>لا تغيّر اسم الملف</b> بعد ما ينزل.</li>
+<li>اضغط زر <b>أضف ملفاتي من التنزيلات</b> (تحت هاي الخطوات).</li>
+<li>بيفتحلك جهازك: روح على مجلد <b>التنزيلات (Downloads)</b>، وحدّد الملفات اللي نزّلتها، واضغط <b>فتح</b>.</li></ol>
+<p>هاي الخطوات <b>مرة وحدة</b> لكل ملف.</p>
+<p><b>ثانياً: بدون نت</b></p>
+<ol><li>افتح الموقع بنفس المتصفح.</li>
+<li>اضغط <b>فتح أوفلاين</b> جنب الملف (الزر الملوّن معناه الملف جاهز).</li>
+<li>الـPDF والصور بينعرضوا مباشرة. الباوربوينت والوورد بينزلوا كنسخة، اضغط عليها وبتفتح ببرنامجها.</li></ol>
+<div class="act"><button type="button" onclick="pick.click()">أضف ملفاتي من التنزيلات</button></div><p id="msg" role="status"></p></details>
+<input id="pick" type="file" multiple hidden><input id="one" type="file" hidden>
+<input id="q" type="search" placeholder="ابحث عن ملف" aria-label="ابحث عن ملف"><div id="app">جاري التحميل...</div></main><button id="upd" type="button" hidden>🔄 في ملفات جديدة، حدّث</button>
+<script>
+const C=["مصطلحات طبية","فلسطين الأرض والإنسان","فيزياء طبية","كيمياء عامة","كيمياء عامة عملي","كيمياء عضوية","كيمياء عضوية عملي","مهارات الاتصال","الإسعافات الأولية","أحياء عامة","أحياء عملي"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+let F=null,S=null,fresh=new Set(),last="",next=null;
+const id=f=>f.key+"@"+(f.at||0),save=()=>{try{localStorage.setItem("seen",JSON.stringify([...S]))}catch(e){}};
+try{const x=JSON.parse(localStorage.getItem("seen"));if(x)S=new Set(x)}catch(e){}
+const of=c=>F.filter(f=>f.c===c).sort((x,y)=>x.order-y.order).map((f,i)=>({...f,n:i+1}));
+const norm=n=>n.normalize().replace(/ ?\(\d+\)(?=\.\w+$)/,"").toLowerCase();
+const mine=new Map(); // ملفات المستخدم المحفوظة بجهازه
+const idb=new Promise((ok,no)=>{const r=indexedDB.open("off",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=no});
+idb.then(d=>{const c=d.transaction("f").objectStore("f").openCursor();c.onsuccess=()=>{const x=c.result;if(x){mine.set(x.key,x.value);x.continue()}else show()}}).catch(()=>{});
+const btns=f=>{
+  if(/\.\w{2,5}$/.test(f.name))return`<div class="act"><a href="${down(f)}">تنزيل</a><button type="button" data-n="${esc(norm(f.name))}"${mine.has(norm(f.name))?' class="ok"':""}>فتح أوفلاين</button></div>`;
+  // رابط خارجي: المستخدم بيربط الملف اللي نزّله بإيده
+  return`<div class="act">${mine.has(f.key)?`<button type="button" class="ok" data-n="${f.key}">فتح أوفلاين</button>`:""}<button type="button" data-link="${f.key}">${mine.has(f.key)?"غيّر الملف":"اربط الملف للأوفلاين"}</button></div>`};
+const title=f=>{const t=f.t||f.name;try{if(/^https?:/.test(t))return"رابط خارجي ("+new URL(t).hostname+")"}catch(e){}return t};
+let linking="";
+one.onchange=async()=>{
+  const file=one.files[0];if(!file)return;mine.set(linking,file);
+  try{(await idb).transaction("f","readwrite").objectStore("f").put(file,linking)}catch(e){}
+  one.value="";show()};
+pick.onchange=async()=>{
+  const want=new Set(F.map(f=>norm(f.name))),got=[...pick.files].filter(x=>want.has(norm(x.name)));
+  got.forEach(x=>mine.set(norm(x.name),x));
+  try{const t=(await idb).transaction("f","readwrite");got.forEach(x=>t.objectStore("f").put(x,norm(x.name)));msg.textContent=`انحفظ ${got.length} من ${pick.files.length} ملف`}
+  catch(e){msg.textContent="ما قدرت أحفظهم، بيضلوا لحد ما تسكّر الصفحة"}
+  pick.value="";show()};
+document.addEventListener("click",e=>{
+  if(e.target.dataset&&e.target.dataset.link){linking=e.target.dataset.link;one.click();return}
+  const n=e.target.dataset&&e.target.dataset.n;if(n===undefined)return;
+  const file=mine.get(n);if(!file){msg.textContent="هاد الملف لسا مش مضاف، اختاره من التنزيلات";pick.click();return}
+  const ext=file.name.split(".").pop().toLowerCase(),types={pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg"};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([file],{type:types[ext]||"application/octet-stream"}));
+  if(types[ext])a.target="_blank";else a.download=file.name;
+  a.click()});
+if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js");
+const open_=f=>f.u?esc(f.u):"api/file?key="+f.key,down=f=>f.u?esc(f.u+(f.u.includes("pluginfile.php")?(f.u.includes("?")?"&":"?")+"forcedownload=1":"")):"api/file?key="+f.key+"&dl=1";
+const item=f=>`<li><a target="_blank" rel="noopener" href="${open_(f)}"><b>${f.n}</b><span dir="auto">${esc(title(f))}${f.ar?` <small dir="rtl">${esc(f.ar)}</small>`:""}</span>${fresh.has(id(f))?"<em>جديد</em>":""}</a>${btns(f)}</li>`;
+const list=a=>"<ul>"+a.map(item).join("")+"</ul>";
 function show(){
-const m=location.hash.match(/^#c(\d+)$/),c=m&&C[m[1]];
-app.innerHTML=c?`<a class="back" href="#home">رجوع للمساقات</a><h1>${c[0]}</h1><div id="s">${top1(...stat(+m[1]))}</div><ol>`+c[3].split(";").map(x=>{if(x[0]=="#")return`<h2>${x.slice(1)}</h2>`;const[t,i]=x.split("|");const key=m[1]+":"+i;return`<li><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${i}"><span>${t}</span></a><a class="dl" data-v="${i}" target="_blank" rel="noopener" href="https://www.ssyoutube.com/watch?v=${i}">نزّل</a>${T.has(i)?`<button class="tr" data-tr="${i}">فرّغ المحاضرة</button>`:""}<button data-k="${key}" aria-pressed="${!!D[key]}">${D[key]?"✓ مكتمل":"أكملت الدرس"}</button></li>`}).join("")+"</ol>"
-:`<div class="head"><h1>شروحات مساقاتي</h1><a class="myfiles" href="https://azhar-med-files.pages.dev/" target="_blank" rel="noopener">📁 ملفاتك مرتبة هنا ✨</a></div>`+top1(...C.reduce((t,_,k)=>{const[d,n]=stat(k);return[t[0]+d,t[1]+n]},[0,0]))+`<div class="grid">`+C.map((c,k)=>`<a class="c" href="#c${k}"><div class="pic">${c[2]?`<img loading="lazy" decoding="async" src="${c[2]}" alt="${c[0]}">`:c[1]}</div><div>${bar(...stat(k))}</div></a>`).join("")+"</div>";
-scrollTo(0,0)}
-app.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;
-if(D[k])delete D[k];else D[k]=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){}
-b.setAttribute("aria-pressed",!!D[k]);b.textContent=D[k]?"✓ مكتمل":"أكملت الدرس";s.innerHTML=top1(...stat(+k.split(":")[0]))});
-app.addEventListener("click",e=>{const d=e.target.closest("a.dl");if(!d||!/Android/i.test(navigator.userAgent)||!navigator.share)return;e.preventDefault();navigator.share({text:"https://www.youtube.com/watch?v="+d.dataset.v}).catch(x=>{if(x.name!=="AbortError")location.href=d.href})});
-addEventListener("hashchange",show);show();
-const LOADED=["lessons.json","api/lessons"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list)if(C[l.c])merge(l.c,[l]);show();return true}).catch(()=>false));
-const dlg=document.createElement("dialog");
-dlg.innerHTML='<form method="dialog"><button>إغلاق</button></form><div id="tx"></div>';
-document.body.append(dlg);
-app.addEventListener("click",async e=>{const b=e.target.closest("button[data-tr]");if(!b)return;const v=b.dataset.tr,tx=dlg.querySelector("#tx");
-dlg.dataset.v=v;tx.textContent="جاري التحميل...";dlg.showModal();
-let t;try{const r=await fetch("api/transcript?v="+v);t=await r.text();if(!r.ok)t="ما قدرت أجيب التفريغ"}catch(x){t="تأكد من الاتصال بالإنترنت"}
-if(dlg.dataset.v===v)tx.textContent=t});
-LOADED.push(fetch("api/transcript",{cache:"no-store"}).then(r=>r.json()).then(a=>{T=new Set(a);show();return true}).catch(()=>false));
-</script>
-<script>
-function addGemini() {
-  app.querySelectorAll("li").forEach(li => {
-    const v = li.querySelector("a.dl")?.dataset.v;
-    if (!v || !T.has(v) || li.querySelector(".gm")) return;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "gm";
-    b.textContent = "ادرسها مع الذكاء الاصطناعي";
-    b.onclick = () => {
-      const q = "لخصلي المحاضرة المكتوبة بهاد الرابط ثم اختبرني بأسئلة تدريجية: " +
-        location.origin + "/api/transcript?v=" + v;
-      window.open("https://www.google.com/search?udm=50&q=" + encodeURIComponent(q),
-                  "_blank", "noopener");
-    };
-    li.append(b);
-  });
+  if(!F)return;
+  const w=q.value.trim().toLowerCase(),m=location.hash.match(/^#c(\d+)$/);
+  if(w)app.innerHTML=list(C.flatMap((n,i)=>of(i).filter(f=>(f.t+f.name+(f.ar||"")+n).toLowerCase().includes(w))));
+  else if(m&&C[m[1]]){const a=of(+m[1]);
+    a.forEach(f=>{if(!S.has(id(f))){fresh.add(id(f));S.add(id(f))}});save(); // فتح المساق بيمسح إشعاره
+    app.innerHTML=`<a class="back" href="#">→ رجوع للمساقات</a><h2>${C[m[1]]}</h2><h2>الشباتر والسلايدات</h2>`+(a.length?list(a):"<p>لسا ما في ملفات.</p>")}
+  else app.innerHTML='<div class="grid">'+C.map((n,i)=>{const a=of(i),k=a.filter(f=>!S.has(id(f))).length;
+    return`<a class="c" href="#c${i}"><img src="img/c${i}.webp" alt="${n}">${k?`<span class="badge">${k}</span>`:""}${a.length} ملف</a>`}).join("")+"</div>";
 }
-new MutationObserver(addGemini).observe(app, { childList: true });
-addGemini();
-</script>
-<style>
-li a:not(.dl){background:#f5ead6;color:#3b2f1e}
-li button[data-k]{order:-1}
-li button.gm{width:auto;padding-inline:10px;font-weight:700}
-li button.gm::before{content:"✨ "}
-li button.mf{width:auto;padding-inline:10px}
-li{flex-wrap:wrap}li a:not(.dl){min-width:180px}
-#pl video{width:100%;max-height:60vh}
-#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#bar[hidden]{display:none}#bar button,#bar select{width:auto;padding:6px 10px}
-</style>
-<script>
-// إذن واحد لمجلد المحاضرات، وبعدها كل زر بيلاقي ملفه
-(()=>{
-const db=new Promise((ok,no)=>{const r=indexedDB.open("folder",1);
-  r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction("s",mode),q=fn(t.objectStore("s"));
-  t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
-const save=(k,v)=>run("readwrite",s=>s.put(v,k)).catch(()=>{});
-let dir, names={};
-run("readonly",s=>s.get("dir")).then(d=>dir=d).catch(()=>{});
-run("readonly",s=>s.get("names")).then(n=>names=n||{}).catch(()=>{});
-const pl=document.createElement("dialog");pl.id="pl";
-pl.innerHTML='<p></p><div></div><video controls playsinline hidden></video><button type="button">غيّر المجلد</button> <button type="button">إغلاق</button>';
-document.body.append(pl);
-const note=pl.querySelector("p"),box=pl.querySelector("div"),video=pl.querySelector("video"),[change,close]=pl.querySelectorAll(":scope>button");
-const btn=(text,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.style.cssText="width:auto;margin:4px;padding:8px 12px";b.onclick=fn;box.append(b)};
-const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hidden=bar.hidden=true;if(!pl.open)pl.showModal()};
-async function choose(){
-  if(!window.showDirectoryPicker){show_("متصفحك ما بيدعم إذن المجلدات. جرّب آخر نسخة من كروم.");return false}
-  try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names",names);return true}catch(e){return false}}
-async function files(d,depth=0,out=[]){for await(const h of d.values()){
-  if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push(h)}else if(depth<2)await files(h,depth+1,out)}return out}
-const norm=s=>s.toLowerCase().replace(/\s*\(\d{3,4}p[^)]*\)/,"").replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-let cur, ac, gain;
-const bar=document.createElement("div");bar.id="bar";bar.hidden=true;
-bar.innerHTML='<button type="button" data-s="-10">-10ث</button><button type="button" data-s="10">+10ث</button><button type="button" data-sp="-1" title="أبطأ">−</button><label>السرعة <select>'+[.5,.75,1,1.25,1.5,1.75,2,2.5,3].map(x=>`<option value="${x}">${x}×</option>`).join("")+'</select></label><button type="button" data-sp="1" title="أسرع">+</button><label>الصوت <input type="range" min="0" max="200" value="100"> <output>100%</output></label><button type="button" data-a="pip">نافذة صغيرة</button><button type="button" data-a="full">ملء الشاشة</button>';
-video.after(bar);
-const speed=bar.querySelector("select"),vol=bar.querySelector("input"),out=bar.querySelector("output");speed.value=1;
-function setVol(n){n=Math.max(0,Math.min(200,n));vol.value=n;out.textContent=n+"%";
-  if(n>100&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();ac.createMediaElementSource(video).connect(gain).connect(ac.destination)}catch(e){ac=null}}
-  if(ac){ac.resume();gain.gain.value=n/100;video.volume=1}else video.volume=Math.min(n,100)/100}
-const setSpeed=n=>{speed.value=n;video.playbackRate=+speed.value};
-const step=d=>{const i=Math.max(0,Math.min(speed.options.length-1,speed.selectedIndex+d));setSpeed(speed.options[i].value)};
-const full=()=>document.fullscreenElement?document.exitFullscreen():(video.requestFullscreen?video.requestFullscreen():video.webkitEnterFullscreen?.());
-vol.oninput=()=>setVol(+vol.value);speed.onchange=()=>setSpeed(speed.value);
-bar.onclick=e=>{const d=e.target.dataset;if(d.sp)step(+d.sp);if(d.s)video.currentTime+=+d.s;
-  if(d.a==="full")full();if(d.a==="pip")video.requestPictureInPicture?.().catch(()=>{})};
-pl.addEventListener("keydown",e=>{if(video.hidden||/SELECT|INPUT/.test(e.target.tagName))return;
-  const k={" ":()=>video.paused?video.play():video.pause(),ArrowRight:()=>video.currentTime+=10,ArrowLeft:()=>video.currentTime-=10,
-    ArrowUp:()=>setVol(+vol.value+10),ArrowDown:()=>setVol(+vol.value-10),f:full,
-    "]":()=>setSpeed(Math.min(3,video.playbackRate+.25)),"[":()=>setSpeed(Math.max(.5,video.playbackRate-.25))}[e.key];
-  if(k){e.preventDefault();k()}});
-// يتذكر وين وقفت
-video.ontimeupdate=()=>{if(video.currentTime>5)try{localStorage.setItem("pos-"+video.dataset.v,video.duration-video.currentTime<15?0:video.currentTime)}catch(e){}};
-video.onloadedmetadata=()=>{let t=0;try{t=+localStorage.getItem("pos-"+video.dataset.v)}catch(e){}if(t)video.currentTime=t;video.playbackRate=+speed.value};
-video.onerror=()=>{if(video.getAttribute("src"))note.textContent="المتصفح ما بيدعم صيغة هالملف، افتحه بمشغلك."};
-const win=/Windows/i.test(navigator.userAgent), mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
-  btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
-  if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
-    btn("فتح بمشغلي",()=>go("open"));btn("غيّر المشغل",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
-    const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
-  if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
-    btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
-async function open(v,title){
-  cur=v;
-  if(!dir&&!await choose())return;
-  try{
-    if(await dir.queryPermission()!=="granted"&&await dir.requestPermission()!=="granted")return;
-    const all=await files(dir);
-    let h=all.find(x=>x.name===names[v])||all.find(x=>x.name.includes(v));
-    if(!h){ // اسم يوتيوب أولاً، وبعده اسم مودل
-      const yt=await fetch("api/yt?v="+v).then(r=>r.json()).then(j=>norm(j.title+".x")).catch(()=>"");
-      h=(yt&&all.find(x=>norm(x.name)===yt))
-        ||(yt.length>=12&&all.find(x=>(" "+norm(x.name)+" ").includes(" "+yt+" ")))
-        ||all.find(x=>norm(x.name)===norm(title+".x"));
-      if(h){names[v]=h.name;save("names",names)}
-    }
-    if(h)return await use(h);
-    pl.close();
-    point(v,all.length&&(()=>{show_("اختار ملف هالمحاضرة مرة وحدة:");all.forEach(x=>btn(x.name,()=>{names[v]=x.name;save("names",names);use(x)}))}));
-  }catch(e){show_("ما قدرت أقرأ المجلد. اختاره من جديد.")}}
-// ما نزلت بعد: أشّر على زر التنزيل
-function point(v,pick){document.getElementById("tip")?.remove();
-  const t=app.querySelector('a.dl[data-v="'+v+'"]');if(!t)return;t.scrollIntoView({block:"center"});t.classList.add("spot");
-  const tip=document.createElement("div");tip.id="tip";tip.textContent="▲ نزّل من هنا للعمل أوفلاين";
-  if(pick){const b=document.createElement("button");b.type="button";b.textContent="الملف عندي";b.onclick=()=>{end();pick()};tip.append(b)}
-  document.body.append(tip);const r=t.getBoundingClientRect();
-  tip.style.top=r.bottom+scrollY+10+"px";tip.style.left=Math.max(8,Math.min(r.left+scrollX-60,innerWidth-tip.offsetWidth-8))+"px";
-  const end=()=>{tip.remove();t.classList.remove("spot")};setTimeout(end,7000)}
-change.onclick=async()=>{if(await choose()){show_("تمام، سكّر واضغط على المحاضرة.")}};
-close.onclick=()=>pl.close();pl.onclose=()=>video.pause();
-function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;
-  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="فتح أوفلاين";
-  b.onclick=()=>open(v,li.querySelector("span").textContent);li.append(b)})}
-new MutationObserver(add).observe(app,{childList:true});add();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-})();
-</script>
-<style>
-.x{position:sticky;top:0;float:right;width:36px;height:36px;font-size:1.1rem;z-index:2}
-#upd,#help{position:fixed;left:12px;bottom:12px;width:auto;padding:10px 16px;z-index:5}#upd{bottom:64px}
-.spot{outline:4px solid #f5b301;outline-offset:3px}
-#tour{position:fixed;inset:auto 12px 12px;max-width:420px;margin:auto;background:var(--card);border:2px solid #f5b301;border-radius:14px;padding:14px;z-index:20}#tour button{width:auto;padding:8px 14px;margin-inline-end:8px}
-</style>
-<script>
-(()=>{
-const make=(tag,id,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;if(tag==="button")e.type="button";return e};
-// زر X وإغلاق بالضغط خارج النافذة
-document.querySelectorAll("dialog").forEach(d=>{const x=make("button","","✕");x.className="x";x.setAttribute("aria-label","إغلاق");x.onclick=()=>d.close();d.prepend(x);
-  let out=false;const outside=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
-  d.addEventListener("pointerdown",e=>out=e.target===d&&outside(e));
-  d.addEventListener("click",e=>{if(out&&e.target===d&&outside(e))d.close()})});
-// الكيبورد: مسافة وأسهم، وين ما كان المؤشر
-const pl=document.getElementById("pl"),v=pl&&pl.querySelector("video");
-if(v)addEventListener("keydown",e=>{if(!pl.open||v.hidden)return;
-  const vol=pl.querySelector("#bar input"),setV=n=>{vol.value=n;vol.dispatchEvent(new Event("input"))};
-  const sp=d=>()=>pl.querySelector(`#bar [data-sp="${d}"]`).click();
-  const k={Space:()=>v.paused?v.play():v.pause(),ArrowUp:()=>setV(+vol.value+10),ArrowDown:()=>setV(+vol.value-10),
-    ArrowRight:()=>v.currentTime+=10,ArrowLeft:()=>v.currentTime-=10,
-    NumpadAdd:sp(1),Equal:sp(1),NumpadSubtract:sp(-1),Minus:sp(-1)}[e.code];
-  if(k){e.preventDefault();e.stopImmediatePropagation();k()}},true);
-if(v)addEventListener("keyup",e=>{if(pl.open&&!v.hidden&&e.code==="Space")e.preventDefault()},true);
-// زر حدّث لما ينزل جديد
-let last;const upd=make("button","upd","🔄 في محاضرات جديدة، حدّث");upd.hidden=true;upd.onclick=()=>location.reload();document.body.append(upd);
-async function check(){try{const t=(await Promise.all(["api/lessons","api/transcript"].map(u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()})))).join("|");
-  if(!navigator.onLine)return;if(last===undefined)last=t;else if(t!==last)upd.hidden=false}catch(e){}}
-check();setInterval(check,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
-// الجولة التعليمية
-const steps=[["a.c","اختار المساق اللي بدك تدرسه."],["li a:not(.dl)","اضغط على اسم الدرس لتشوفه على يوتيوب."],["li a.dl","من هون بتنزّل المحاضرة."],["li button.mf","بعد التنزيل اضغط «فتح أوفلاين»، وبتشتغل بدون نت."],["li button.gm","بيدرس معك المحاضرات المفرّغة، حتى غير المدرجة على يوتيوب."],["li button[data-k]","لما تخلّص الدرس علّم عليه، وإنجازك بينحفظ."]];
-function tour(){document.getElementById("tour")?.remove();let i=0;const box=make("div","tour"),p=make("p"),next=make("button","","التالي"),skip=make("button","","تخطي الشرح");box.append(p,next,skip);document.body.append(box);
-  const clear=()=>document.querySelectorAll(".spot").forEach(x=>x.classList.remove("spot"));
-  const end=()=>{clear();box.remove();try{localStorage.setItem("tour","1")}catch(e){}};
-  const show=()=>{clear();if(i>0&&!location.hash.startsWith("#c"))location.hash="#c0";
-    setTimeout(()=>{const t=document.querySelector(steps[i][0]);t?.classList.add("spot");t?.scrollIntoView({block:"center"})},100);
-    p.textContent=steps[i][1];next.textContent=i===steps.length-1?"تمام":"التالي"};
-  next.onclick=()=>++i<steps.length?show():end();skip.onclick=end;location.hash="#home";show()}
-const help=make("button","help","؟ ابدأ الجولة");help.onclick=tour;document.body.append(help);
-let seen;try{seen=localStorage.getItem("tour")}catch(e){}// شاشة الترحيب، وبعدها الجولة
-const hi=make("dialog","hi");
-hi.innerHTML='<button type="button" class="x" aria-label="إغلاق"></button><h2>أهلاً فيك 👋</h2><p>هاد الموقع بيرتب محاضرات مساقاتك بمكان واحد، وبيساعدك تدرسها:</p><ul><li>تفتح المحاضرة وتنزّلها وتشغّلها من ملفاتك.</li><li>تقرأ تفريغها، وتعلّم على اللي خلّصته.</li><li>زر «ادرسها مع الذكاء الاصطناعي» بيشتغل على المحاضرات المفرّغة حتى لو كانت غير مدرجة على يوتيوب وما بينفع تشارك رابطها، لأنه بيعتمد على نص التفريغ.</li></ul><p><b>الموقع بيتحدث أول بأول، وجاري تطويره لينظم ملفاتك وتحصل على بيئة مرتبة للدراسة.</b></p>';
-document.body.append(hi);hi.querySelector(".x").onclick=()=>hi.close();
-hi.onclick=e=>{if(e.target===hi){const r=hi.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hi.close()}};
-hi.onclose=tour;if(!seen)hi.showModal();
-// البحث وزر ترجمة السلايدات
-const top=make("div","top"),q=make("input"),res=make("div","res"),sl=make("a","slides","ترجم السلايدات بدون نت بضغطة زر");
-q.type="search";q.placeholder="🔍 ابحث عن أي درس";q.setAttribute("aria-label","ابحث عن أي درس");
-sl.href="https://dr-mutamayiz.pages.dev/";sl.target="_blank";sl.rel="noopener";
-top.append(q,res);document.getElementById("app").after(sl);document.getElementById("app").before(top);
-const norm=t=>t.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");
-q.oninput=()=>{res.textContent="";const w=norm(q.value.trim());if(w.length<2)return;const hits=[];
-  C.forEach((c,k)=>c[3].split(";").forEach(x=>{if(x[0]==="#")return;const[t,id]=x.split("|");if(id&&norm(t+" "+c[0]).includes(w))hits.push([k,c[0],t,id])}));
-  if(!hits.length){res.textContent="ما في درس بهالاسم.";return}
-  hits.slice(0,12).forEach(([k,c,t,id])=>{const b=make("button","",t+" · "+c);b.onclick=()=>{q.value="";res.textContent="";location.hash="#c"+k;
-    setTimeout(()=>{const li=document.querySelector('li a.dl[data-v="'+id+'"]')?.closest("li");if(!li)return;li.scrollIntoView({block:"center"});li.classList.add("spot");setTimeout(()=>li.classList.remove("spot"),2500)},150)};res.append(b)})};
-})();
-</script>
-<link rel="stylesheet" href="design.css">
-<style>
-html body [hidden]{display:none!important}
-html body .spot{position:relative;pointer-events:auto;box-shadow:0 0 0 4px #f5b301;border:0}
-html body #tour{inset:auto 12px 84px;margin:auto}
-html body .x{float:right}
-html body #upd,html body #help{width:auto;height:44px;border-radius:999px;padding:0 14px}
-html body #upd{bottom:70px;left:16px}html body #help{left:16px}
-#top{max-width:940px;margin:auto;padding:46px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
-#top input{flex:1 1 220px;font:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#top a{padding:10px 16px;border-radius:999px;background:var(--a);color:var(--bg);font-weight:700;font-size:.85rem}
-#res{flex-basis:100%}html body #res button{width:100%;justify-content:flex-start;margin-bottom:6px;padding:8px 14px}
-html body main{padding-top:16px}
-</style>
-<style>
-html body::before,html body::after{display:none}
-html body .x{float:none;display:flex;position:sticky;margin:0 0 8px;font-size:1.1rem}
-html body .x::before{content:none}
-html body li button.mf::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7a72' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 9a15 15 0 0 1 4-2.6M22 9A15 15 0 0 0 10.7 5M12 20h.01'/%3E%3C/svg%3E")}
-html body #slides{display:block;width:fit-content;margin:0 auto 90px;padding:14px 24px;border-radius:999px;background:var(--a);color:var(--bg);font-weight:700}
-html body #top{padding-top:20px}
-#tip{position:absolute;z-index:30;background:#ffd43b;color:#2b1f00;font-weight:700;padding:10px 14px;border-radius:12px;max-width:92vw}
-html body #tip button{width:auto;min-height:34px;padding:0 10px;margin-inline-start:8px}
-@media(min-width:900px){html body main,html body #top{max-width:1100px}
- html body li{flex-wrap:nowrap}html body li a:not(.dl){flex:1 1 180px}
- html body li button.mf,html body li button.gm,html body li button.tr{width:auto;min-width:0;padding-inline:12px;white-space:nowrap}}
-</style>
-<script>
-// نقطة إشعار على المساق: محاضرات وتفريغات جديدة من آخر مرة انفتح فيها
-(()=>{
-const KEY="seen-v1";let S=null,ready=false;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const now=k=>{const l=ids(k).map(x=>x.slice(x.indexOf(":")+1));return{l,t:l.filter(i=>T.has(i))}};
-const see=k=>{const c=now(k),o=S[k]||{l:[],t:[]};S[k]={l:[...new Set([...o.l,...c.l])],t:[...new Set([...o.t,...c.t])]};save()};
-function paint(){
-  if(!ready)return;
-  const m=location.hash.match(/^#c(\d+)$/);if(m&&C[m[1]])see(+m[1]);
-  app.querySelectorAll("a.c").forEach(a=>{
-    a.querySelector(".news")?.remove();
-    const k=+a.getAttribute("href").slice(2),c=now(k),o=S[k]||{l:[],t:[]};
-    const nl=c.l.filter(i=>!o.l.includes(i)).length,nt=c.t.filter(i=>!o.t.includes(i)).length;
-    if(!nl&&!nt)return;
-    const box=document.createElement("span");box.className="news";
-    const dot=document.createElement("b");dot.textContent=nl+nt;
-    const txt=document.createElement("span");
-    txt.textContent=[nl&&"محاضرات جديدة: "+nl,nt&&"تفريغ جديد: "+nt].filter(Boolean).join(" · ");
-    box.append(dot,txt);a.style.position="relative";a.append(box)})}
-Promise.all(LOADED).then(ok=>{
-  if(!S){if(!ok.every(Boolean))return;S={};C.forEach((_,k)=>see(k))} // أول زيارة: كل الموجود محسوب مقروء
-  ready=true;paint()});
-new MutationObserver(paint).observe(app,{childList:true});
-})();
-</script>
-<style>
-.news{position:absolute;top:8px;inset-inline-start:8px;display:flex;align-items:center;gap:6px;z-index:2;font-size:13px}
-.news b{min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#d93025;color:#fff;display:grid;place-items:center}
-.news span{background:#fff;color:#10302e;border:1px solid #c9d9d6;border-radius:12px;padding:2px 8px}
-</style>
-<style>
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
-.myfiles,html body a#slides{position:relative;overflow:hidden;padding:13px 24px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(120deg,#0d6e68,#16a394,#d99a00,#0d6e68);background-size:300% 100%;animation:mf-flow 5s linear infinite,mf-glow 1.6s ease-in-out infinite}
-.myfiles::after,html body a#slides::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:mf-shine 2.6s ease-in-out infinite}
-.myfiles:hover,.myfiles:focus-visible,html body a#slides:hover,html body a#slides:focus-visible{filter:brightness(1.12);outline:3px solid #ffd43b;outline-offset:3px}
-html body a#slides{color:#fff;border-color:transparent;text-align:center;background:linear-gradient(120deg,#0d6e68,#16a394,#d99a00,#0d6e68);background-size:300% 100%;animation:mf-flow 5s linear infinite,mf-glow 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){html body a#slides{animation:none}}
-html body .head a#slides{display:inline-block;margin:0}
-@keyframes mf-flow{to{background-position:300% 0}}
-@keyframes mf-glow{0%,100%{box-shadow:0 0 6px rgba(22,163,148,.5);transform:translateY(0)}50%{box-shadow:0 0 24px 6px rgba(255,200,40,.75);transform:translateY(-4px)}}
-@keyframes mf-shine{60%,100%{left:130%}}
-@media (prefers-reduced-motion:reduce){.myfiles,.myfiles::after,html body a#slides,html body a#slides::after{animation:none}}
-</style>
-<script>
-// بالصفحة الرئيسية زر الترجمة على يسار زر الملفات، وبصفحة المساق يرجع لمكانه
-(()=>{const sl=document.getElementById("slides");if(!sl)return;
-const home=sl.parentNode,next=sl.nextSibling;
-const move=()=>{const h=app.querySelector(".head");
-if(h)h.querySelector(".myfiles").after(sl);else if(!sl.isConnected||sl.parentNode!==home)home.insertBefore(sl,next&&next.parentNode===home?next:null)};
-new MutationObserver(move).observe(app,{childList:true});move()})();
-</script>
-<style>
-@media (max-width:600px){
-.head{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:10px}
-.head h1{grid-column:1/-1;text-align:center;margin-bottom:4px}
-html body .head .myfiles,html body .head a#slides{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:48px;margin:0;padding:8px 10px;font-size:13px;line-height:1.4;text-align:center;box-sizing:border-box}
-}
-</style>
-</body></html>
+const load=()=>fetch("api/files",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const sig=a=>a.map(id).sort().join();
+function use(a){F=a;last=sig(a);if(!S){S=new Set(a.map(id));save()}show()} // أول زيارة: الموجود مقروء
+const check=()=>{if(F&&!document.hidden)load().then(a=>{if(sig(a)!==last){next=a;upd.hidden=false}}).catch(()=>{})};
+upd.onclick=()=>{upd.hidden=true;use(next)};
+setInterval(check,120000);document.addEventListener("visibilitychange",check);
+q.oninput=show;
+addEventListener("hashchange",()=>{q.value="";fresh.clear();show();scrollTo(0,0)});
+load().then(use).catch(()=>app.textContent="ما قدرت أجيب الملفات، حدّث الصفحة.");
+</script></body></html>
