@@ -24,3 +24,13 @@ export const onRequestPost = async ({ request, env }) => {
   await env.LESSONS.put('t:' + b.id, b.text);
   return new Response('saved');
 };
+
+// DELETE ?v=ID: حذف تفريغ (بكلمة السر فقط)
+export const onRequestDelete = async ({ request, env }) => {
+  if (!env.ADMIN_KEY || request.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_KEY)
+    return new Response('wrong key', { status: 401 });
+  const id = new URL(request.url).searchParams.get('v') || '';
+  if (!/^[\w-]{11}$/.test(id)) return new Response('bad id', { status: 400 });
+  await env.LESSONS.delete('t:' + id);
+  return new Response('deleted');
+};
