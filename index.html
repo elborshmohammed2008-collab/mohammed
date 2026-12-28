@@ -67,7 +67,12 @@ if(D[k])delete D[k];else D[k]=1;try{localStorage.setItem(KEY,JSON.stringify(D))}
 b.setAttribute("aria-pressed",!!D[k]);b.textContent=D[k]?"✓ مكتمل":"أكملت الدرس";s.innerHTML=top1(...stat(+k.split(":")[0]))});
 app.addEventListener("click",e=>{const d=e.target.closest("a.dl");if(!d||!/Android/i.test(navigator.userAgent)||!navigator.share)return;e.preventDefault();navigator.share({text:"https://www.youtube.com/watch?v="+d.dataset.v}).catch(x=>{if(x.name!=="AbortError")location.href=d.href})});
 addEventListener("hashchange",show);show();
-const DUR={};const LOADED=["lessons.json","api/lessons"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list){if(l.d)DUR[l.id]=l.d;if(C[l.c])merge(l.c,[l])}show();return true}).catch(()=>false));
+const DUR={};
+// تعديلات الأدمن (إخفاء وتغيير أسماء)
+let EDITS={hide:[],title:{}};
+function applyEdits(){if(location.search.startsWith("?admin"))return;C.forEach((c,k)=>{c[3]=c[3].split(";").flatMap(x=>{if(x[0]==="#")return[x];const[t,id]=x.split("|"),key=k+":"+id;
+  if(EDITS.hide.includes(key))return[];return[EDITS.title[key]?EDITS.title[key].replace(/[;|<>&#"]/g," ")+"|"+id:x]}).join(";")})}
+const LOADED=["lessons.json","api/lessons"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(list=>{for(const l of list){if(l.d)DUR[l.id]=l.d;if(C[l.c])merge(l.c,[l])}applyEdits();show();return true}).catch(()=>false));
 const dlg=document.createElement("dialog");
 dlg.innerHTML='<form method="dialog"><button>إغلاق</button></form><div id="tx"></div>';
 document.body.append(dlg);
@@ -75,6 +80,8 @@ app.addEventListener("click",async e=>{const b=e.target.closest("button[data-tr]
 dlg.dataset.v=v;tx.textContent="جاري التحميل...";dlg.showModal();
 let t;try{const r=await fetch("api/transcript?v="+v);t=await r.text();if(!r.ok)t="ما قدرت أجيب التفريغ"}catch(x){t="تأكد من الاتصال بالإنترنت"}
 if(dlg.dataset.v===v)tx.textContent=t});
+LOADED.push(fetch("api/edits",{cache:"no-store"}).then(r=>r.json()).then(e=>{EDITS=e;applyEdits();show();return true}).catch(()=>true));
+window.siteData=()=>C.map(c=>[c[0],c[3]]);window.siteReady=Promise.all(LOADED);
 LOADED.push(fetch("api/transcript",{cache:"no-store"}).then(r=>r.json()).then(a=>{T=new Set(a);show();return true}).catch(()=>false));
 </script>
 <script>

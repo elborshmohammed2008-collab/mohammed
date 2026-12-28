@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>لوحة الأدمن</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:auto;padding:16px;background:#eef3f2;color:#10302e}
+input,select,button,textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #bcd;box-sizing:border-box}
+button{cursor:pointer;background:#0d6e68;color:#fff;border:0}button.bad{background:#b3261e}button.soft{background:#667}
+.row{background:#fff;border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row b{flex:1 1 100%}.off{opacity:.55}.bar{display:flex;flex-wrap:wrap;gap:8px}textarea{width:100%;height:55vh}
+dialog{width:min(800px,94vw);border:0;border-radius:14px}[hidden]{display:none!important}
+</style>
+<h2>لوحة الأدمن</h2>
+<div id="login" class="bar"><input id="pass" type="password" placeholder="كلمة السر (ADMIN_KEY)"><button id="go">دخول</button></div>
+<p id="msg" role="status"></p>
+<div id="main" hidden>
+  <div class="bar"><select id="course"></select><input id="q" type="search" placeholder="ابحث باسم الدرس"><a href="/" target="_blank">فتح الموقع</a></div>
+  <div class="row"><b>إضافة درس للمساق المختار</b><input id="nt" placeholder="اسم الدرس"><input id="nu" placeholder="رابط يوتيوب" dir="ltr"><button id="add">إضافة</button></div>
+  <div id="list"></div>
+</div>
+<dialog id="dlg"><textarea id="text"></textarea><div class="bar"><button id="save">حفظ التفريغ</button><button class="soft" id="close">إغلاق</button></div></dialog>
+<iframe id="site" hidden></iframe>
+<script>
+const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+let key='', edits, C=[], T=new Set(), open_;
+const call=async(url,body)=>{const r=await fetch(url,body?{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status===401?'كلمة السر غلط':'خطأ '+r.status);return r};
+const safe=async f=>{try{await f()}catch(e){say(e.message)}};
+function loadSite(){return new Promise((ok,no)=>{const f=$('site');
+  f.onload=async()=>{try{await f.contentWindow.siteReady;ok(f.contentWindow.siteData())}catch(e){no(new Error('ما قدرت أقرأ دروس الموقع'))}};
+  f.src='/?admin='+Date.now()})}
+$('go').onclick=()=>safe(async()=>{say('جاري الدخول…');key=$('pass').value;
+  edits=await(await call('/api/edits',{action:'check'})).json();
+  C=await loadSite();T=new Set(await(await call('/api/transcript')).json());
+  C.forEach((c,i)=>$('course').add(new Option(c[0],i)));
+  $('login').hidden=true;$('main').hidden=false;say('');draw()});
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+const act=(body,done)=>safe(async()=>{edits=await(await call('/api/edits',body)).json();done?.();draw();say('تم. يظهر للطلاب خلال دقيقة تقريباً.')});
+function draw(){const c=+$('course').value,q=$('q').value.trim().toLowerCase();$('list').textContent='';
+  for(const x of C[c][1].split(';')){if(x[0]==='#')continue;const[orig,id]=x.split('|');if(!id)continue;
+    const k=c+':'+id,title=edits.title[k]||orig,off=edits.hide.includes(k);if(q&&!title.toLowerCase().includes(q))continue;
+    const row=document.createElement('div');row.className='row'+(off?' off':'');
+    const b=document.createElement('b');b.textContent=title+(off?' (مخفي)':'')+(T.has(id)?' ✅ مفرّغ':'');row.append(b);
+    const btn=(t,f,cls='')=>{const e=document.createElement('button');e.textContent=t;e.className=cls;e.onclick=f;row.append(e)};
+    btn('تغيير الاسم',()=>{const t=prompt('الاسم الجديد:',title);if(t?.trim())act({action:'title',c,id,title:t})});
+    btn(off?'إظهار':'إخفاء الدرس',()=>act({action:off?'show':'hide',c,id}),'soft');
+    btn(T.has(id)?'تعديل التفريغ':'إضافة تفريغ',()=>safe(async()=>{open_=id;$('text').value=T.has(id)?await(await call('/api/transcript?v='+id)).text():'';$('dlg').showModal()}));
+    if(T.has(id))btn('حذف التفريغ',()=>{if(confirm('أكيد بدك تحذف تفريغ «'+title+'»؟ ما في تراجع.'))act({action:'delT',c,id},()=>T.delete(id))},'bad');
+    $('list').append(row)}}
+$('course').onchange=$('q').oninput=draw;
+$('close').onclick=()=>$('dlg').close();
+$('save').onclick=()=>safe(async()=>{await call('/api/transcript',{id:open_,text:$('text').value});T.add(open_);$('dlg').close();draw();say('انحفظ التفريغ.')});
+$('add').onclick=()=>safe(async()=>{const c=+$('course').value,title=$('nt').value.trim(),id=$('nu').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];
+  if(!title||!id)return say('اكتب الاسم ورابط يوتيوب صحيح');
+  await call('/api/lessons',[{c,id,title}]);C[c][1]+=';'+title.replace(/[;|<>&#"]/g,' ')+'|'+id;$('nt').value=$('nu').value='';draw();say('انضاف الدرس.')});
+</script>
