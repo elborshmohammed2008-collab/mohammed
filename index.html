@@ -116,9 +116,10 @@ const db=new Promise((ok,no)=>{const r=indexedDB.open("folder",1);
 const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction("s",mode),q=fn(t.objectStore("s"));
   t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
 const save=(k,v)=>run("readwrite",s=>s.put(v,k)).catch(()=>{});
-let dir, names={};
+let dir, names={}, picks={};
+run("readonly",s=>s.get("picks")).then(p=>{picks=p||{};setTimeout(()=>app.querySelector(".warn")&&document.querySelectorAll("#app .warn").forEach(w=>{const v=w.parentNode.querySelector("a.dl").dataset.v;if(picks[v])w.textContent="✅ مضافة يدوياً"}),0)}).catch(()=>{});
 run("readonly",s=>s.get("dir")).then(d=>dir=d).catch(()=>{});
-run("readonly",s=>s.get("names")).then(n=>names=n||{}).catch(()=>{});
+run("readonly",s=>s.get("names2")).then(n=>names=n||{}).catch(()=>{});
 const pl=document.createElement("dialog");pl.id="pl";
 pl.innerHTML='<p></p><div></div><video controls playsinline hidden></video><button type="button">غيّر المجلد</button> <button type="button">إغلاق</button>';
 document.body.append(pl);
@@ -127,9 +128,9 @@ const btn=(text,fn)=>{const b=document.createElement("button");b.type="button";b
 const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hidden=bar.hidden=true;if(!pl.open)pl.showModal()};
 async function choose(){
   if(!window.showDirectoryPicker){show_("متصفحك ما بيدعم إذن المجلدات. جرّب آخر نسخة من كروم.");return false}
-  try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names",names);return true}catch(e){return false}}
-async function files(d,depth=0,out=[]){for await(const h of d.values()){
-  if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push(h)}else if(depth<2)await files(h,depth+1,out)}return out}
+  try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names2",names);return true}catch(e){return false}}
+async function files(d,depth=0,out=[],at=[]){for await(const h of d.values()){
+  if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push({h,name:h.name,path:[...at,h.name]})}else if(depth<2)await files(h,depth+1,out,[...at,h.name])}return out}
 const norm=s=>s.toLowerCase().replace(/\s*\(\d{3,4}p[^)]*\)/,"").replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 let cur, ac, gain;
 const bar=document.createElement("div");bar.id="bar";bar.hidden=true;
@@ -156,30 +157,56 @@ video.onloadedmetadata=()=>{let t=0;try{t=+localStorage.getItem("pos-"+video.dat
 video.onerror=()=>{if(video.getAttribute("src"))note.textContent="المتصفح ما بيدعم صيغة هالملف، افتحه بمشغلك."};
 const win=/Windows/i.test(navigator.userAgent), mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-async function use(h){const f=await h.getFile(),v=cur;show_(h.name);
+async function use(h,helper=true){const f=await h.getFile(),v=cur;show_(h.name);
   btn("▶ شغّل هون",()=>{URL.revokeObjectURL(video.src);video.dataset.v=v;video.src=URL.createObjectURL(f);video.hidden=bar.hidden=false;video.focus();video.play().catch(()=>{})});
-  if(win){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
+  if(win&&helper){const go=a=>location.href=`mohadra:${a}/${v}/${b64(h.name)}`;
     btn("فتح بمشغلي",()=>go("open"));btn("غيّر المشغل",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
     const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent="أول مرة؟ نزّل مساعد ويندوز وثبّته";a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a)}
   if(mobile&&navigator.canShare&&navigator.canShare({files:[f]}))
     btn("افتح بمشغل تاني",()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")note.textContent="ما قدر المتصفح يبعت هالملف للمشغل."}))}
-async function open(v,title){
+const key=t=>norm(t+".x").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ /g,"");
+// أسماء بتتكرر لمحاضرات مختلفة
+function doubtful(){const m=new Map();C.forEach(c=>c[3].split(";").forEach(x=>{if(x[0]==="#")return;const[t,id]=x.split("|");
+  const k=key(t);if(!m.has(k))m.set(k,new Set());m.get(k).add(id)}));return new Set([...m].filter(e=>e[1].size>1).map(e=>e[0]))}
+const WHY="اسم هاي المحاضرة بيشبه اسم محاضرة تانية، وممكن تنفتح الغلط. اختار ملفها من التنزيلات مرة وحدة، وبعدها بتفتح لحالها.";
+async function pickFile(v){
+  if(!window.showOpenFilePicker){show_("متصفحك ما بيدعم اختيار الملفات. جرّب آخر نسخة من كروم على الكمبيوتر.");return}
+  let h;try{[h]=await showOpenFilePicker({startIn:"downloads",types:[{description:"فيديو أو صوت",accept:{"video/*":[".mp4",".mkv",".webm"],"audio/*":[".m4a",".mp3"]}}]})}catch(e){return}
+  picks[v]=h;save("picks",picks);add();await playPick(v)}
+async function playPick(v){const h=picks[v];
+  try{if(await h.queryPermission()!=="granted"&&await h.requestPermission()!=="granted")return true;
+    let ok=false;if(dir&&await dir.queryPermission()==="granted"){const p=await dir.resolve(h);
+      ok=!!p&&(await files(dir)).filter(x=>x.name===h.name).length===1}
+    cur=v;await use(h,ok);btn("اختار ملف تاني",()=>pickFile(v));return true}
+  catch(e){delete picks[v];save("picks",picks);return false}}
+function ask(v,msg){cur=v;show_(msg);btn("➕ أضفها من التنزيلات",()=>pickFile(v))}
+async function open(v,title,k){
   cur=v;
+  if(picks[v]&&await playPick(v))return;
   if(!dir&&!await choose())return;
   try{
     if(await dir.queryPermission()!=="granted"&&await dir.requestPermission()!=="granted")return;
-    const all=await files(dir);
-    let h=all.find(x=>x.name===names[v])||all.find(x=>x.name.includes(v));
-    if(!h){ // اسم يوتيوب أولاً، وبعده اسم مودل
+    const all=await files(dir),same=names[v]&&all.find(x=>x.path.join("/")===names[v]);
+    const folders=C.map(c=>key(c[0])),courseOf=f=>f.path.slice(0,-1).map(p=>folders.indexOf(key(p))).find(i=>i>=0);
+    let h=same||all.find(x=>x.name.includes(v)),many=false;
+    const bad=doubtful();
+    if(!h&&bad.has(key(title)))return ask(v,WHY);
+    if(!h){
+      // ملفات مجلد المساق أولاً، وبعدها الملفات اللي مش بأي مجلد مساق
+      const named=all.filter(x=>!/\[[\w-]{11}\]/.test(x.name));
+      const pools=[named.filter(x=>courseOf(x)===k),named.filter(x=>courseOf(x)===undefined)];
       const yt=await fetch("api/yt?v="+v).then(r=>r.json()).then(j=>norm(j.title+".x")).catch(()=>"");
-      h=(yt&&all.find(x=>norm(x.name)===yt))
-        ||(yt.length>=12&&all.find(x=>(" "+norm(x.name)+" ").includes(" "+yt+" ")))
-        ||all.find(x=>norm(x.name)===norm(title+".x"));
-      if(h){names[v]=h.name;save("names",names)}
+      for(const pool of pools){
+        let m=yt?pool.filter(x=>norm(x.name)===yt):[];
+        if(!m.length&&yt.length>=12)m=pool.filter(x=>{const n=" "+norm(x.name)+" ";return n.includes(" "+yt+" ")&&!/\d/.test(n.replace(" "+yt+" "," "))});
+        if(!m.length)m=pool.filter(x=>norm(x.name)===norm(title+".x"));
+        if(m.length){if(m.length===1)h=m[0];else many=true;break}
+      }
+      if(h){names[v]=h.path.join("/");save("names2",names)}
     }
-    if(h)return await use(h);
-    pl.close();
-    point(v,all.length&&(()=>{show_("اختار ملف هالمحاضرة مرة وحدة:");all.forEach(x=>btn(x.name,()=>{names[v]=x.name;save("names",names);use(x)}))}));
+    if(h){await use(h.h,all.filter(x=>x.name===h.name).length===1);btn("مش هي؟ اختار الملف",()=>pickFile(v));return}
+    if(many)return ask(v,"في أكتر من ملف ممكن يكون هاي المحاضرة. اختار الصح مرة وحدة.");
+    pl.close();point(v,()=>pickFile(v));
   }catch(e){show_("ما قدرت أقرأ المجلد. اختاره من جديد.")}}
 // ما نزلت بعد: أشّر على زر التنزيل
 function point(v,pick){document.getElementById("tip")?.remove();
@@ -191,9 +218,16 @@ function point(v,pick){document.getElementById("tip")?.remove();
   const end=()=>{tip.remove();t.classList.remove("spot")};setTimeout(end,7000)}
 change.onclick=async()=>{if(await choose()){show_("تمام، سكّر واضغط على المحاضرة.")}};
 close.onclick=()=>pl.close();pl.onclose=()=>video.pause();
-function add(){app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;
-  if(!v||li.querySelector(".mf"))return;const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="فتح أوفلاين";
-  b.onclick=()=>open(v,li.querySelector("span").textContent);li.append(b)})}
+function add(){const bad=doubtful(),k=+location.hash.slice(2);
+  app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;if(!v)return;
+    const title=li.querySelector("span").textContent;
+    if(!li.querySelector(".mf")){const b=document.createElement("button");b.type="button";b.className="mf";b.textContent="فتح أوفلاين";
+      b.onclick=()=>open(v,title,k);li.append(b)}
+    const own=C[k]?.[3].split(";").find(x=>x.endsWith("|"+v));
+    if(!bad.has(key(own?own.split("|")[0]:title)))return;
+    let w=li.querySelector(".warn");
+    if(!w){w=document.createElement("button");w.type="button";w.className="warn";w.onclick=()=>ask(v,WHY);li.append(w)}
+    w.textContent=picks[v]?"✅ مضافة يدوياً":"⚠️ أضفها يدوياً"})}
 new MutationObserver(add).observe(app,{childList:true});add();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 })();
@@ -343,4 +377,5 @@ new MutationObserver(move).observe(app,{childList:true});move()})();
 html body .head .myfiles,html body .head a#slides{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:48px;margin:0;padding:8px 10px;font-size:13px;line-height:1.4;text-align:center;box-sizing:border-box}
 }
 </style>
+<style>html body #app li .warn{flex:0 0 100%;grid-column:1/-1;width:auto;margin:4px 0 0;padding:6px 12px;font-size:13px;border:1px solid #d99a00;border-radius:10px;background:#fff6d6;color:#6b4a00;cursor:pointer}</style>
 </body></html>
