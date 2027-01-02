@@ -136,8 +136,8 @@ const show_=msg=>{note.textContent=msg;box.textContent="";video.pause();video.hi
 async function choose(){
   if(!window.showDirectoryPicker){show_("متصفحك ما بيدعم إذن المجلدات. جرّب آخر نسخة من كروم.");return false}
   try{dir=await showDirectoryPicker();names={};save("dir",dir);save("names3",names);return true}catch(e){return false}}
-async function files(d,depth=0,out=[],at=[]){for await(const h of d.values()){
-  if(h.kind==="file"){if(/\.(mp4|mkv|webm|m4a|mp3)$/i.test(h.name))out.push({h,name:h.name,path:[...at,h.name]})}else if(depth<2)await files(h,depth+1,out,[...at,h.name])}return out}
+async function files(d,depth=0,out=[],at=[],re=/\.(mp4|mkv|webm|m4a|mp3)$/i){for await(const h of d.values()){
+  if(h.kind==="file"){if(re.test(h.name))out.push({h,name:h.name,path:[...at,h.name]})}else if(depth<2)await files(h,depth+1,out,[...at,h.name],re)}return out}
 const norm=s=>s.toLowerCase().replace(/\s*\(\d{3,4}p[^)]*\)/,"").replace(/\.(mp4|mkv|webm|m4a|mp3|x)$/,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 let cur, ac, gain;
 const bar=document.createElement("div");bar.id="bar";bar.hidden=true;
@@ -235,6 +235,36 @@ function point(v,pick){document.getElementById("tip")?.remove();
   const end=()=>{tip.remove();t.classList.remove("spot")};setTimeout(end,7000)}
 change.onclick=async()=>{if(await choose()){show_("تمام، سكّر واضغط على المحاضرة.")}};
 close.onclick=()=>pl.close();pl.onclose=()=>video.pause();
+// فتح سلايدات المحاضرة من جهاز الطالب: ويندوز وكروم، مثل المحاضرات
+async function showPdf(v,h,rel){
+  const f=await h.getFile(),url=URL.createObjectURL(new Blob([f],{type:"application/pdf"}));show_(h.name);
+  btn("📄 افتح هون",()=>window.open(url,"_blank"));
+  btn("مش هو؟ اختار ملف تاني",()=>pickPdf(v));
+  if(!rel)return;
+  let seen;try{seen=localStorage.getItem("helper-pdf")}catch(e){}
+  const go=a=>{try{localStorage.setItem("helper-pdf","1")}catch(e){}location.href=`mohadra:${a}/${v}/${b64(rel)}`};
+  btn("افتح ببرنامجي",()=>go("open"));btn("برنامج تاني",()=>go("with"));btn("اعرض في مجلدي",()=>go("show"));
+  const a=document.createElement("a");a.href="mohadra-windows.zip";a.textContent=seen?"إعادة تنزيل مساعد ويندوز":"⬇️ أول مرة؟ نزّل مساعد ويندوز وثبّته";
+  a.style.cssText="display:block;text-decoration:underline;margin:4px";box.append(a);
+  if(!seen){const g=document.createElement("small");g.style.cssText="display:block;white-space:pre-line;text-align:start;margin:4px";
+    g.textContent="مرة وحدة بس:\n1. كبسة يمين على الملف المضغوط ← Extract All\n2. شغّل install.bat\n3. اختار نفس مجلد المحاضرات\nإذا المساعد مثبت من قبل، ثبّته مرة ثانية عشان يفتح PDF.";box.append(g)}}
+async function pickPdf(v){
+  let h;try{[h]=await showOpenFilePicker({startIn:"downloads",types:[{description:"PDF",accept:{"application/pdf":[".pdf"]}}]})}catch(e){return}
+  picks["pdf:"+v]=h;save("picks",picks);window.openSlides(v)}
+window.openSlides=async v=>{cur=v;const tag="pdf:"+v;
+  try{
+    let h=picks[tag],rel=null;
+    if(h&&await h.queryPermission()!=="granted"&&await h.requestPermission()!=="granted")return;
+    if(!h&&!dir&&!await choose())return;
+    if(dir&&(await dir.queryPermission()==="granted"||await dir.requestPermission()==="granted")){
+      const all=await files(dir,0,[],[],/\.pdf$/i);
+      let x=h?null:all.find(x=>x.name.includes("["+v+"]"));
+      if(h){const path=await dir.resolve(h);if(path)x=all.find(y=>y.path.join("/")===path.join("/"))}
+      if(x){h=x.h;rel=all.filter(y=>y.name===x.name).length===1?x.name:x.path.join("/")}}
+    if(!h){show_("ما لقيت سلايدات هاي المحاضرة بمجلدك. نزّلها من «نزّل السلايدات» وحطها بمجلد المحاضرات، أو اختارها من التنزيلات.");
+      btn("➕ اختار من التنزيلات",()=>pickPdf(v));return}
+    await showPdf(v,h,rel)}
+  catch(e){delete picks[tag];save("picks",picks);show_("ما قدرت أفتح الملف. اختاره من جديد.");btn("➕ اختار من التنزيلات",()=>pickPdf(v))}};
 function add(){const k=+location.hash.slice(2);
   app.querySelectorAll("li").forEach(li=>{const v=li.querySelector("a.dl")?.dataset.v;if(!v)return;
     const title=li.querySelector("span").textContent;
@@ -398,6 +428,8 @@ const add=()=>app.querySelectorAll("li").forEach(li=>{const id=P[li.querySelecto
   const box=document.createElement("div");box.className="sl";
   [["📑 سلايدات الشرح","https://drive.google.com/file/d/"+id+"/view"],["⬇️ نزّل السلايدات","https://drive.google.com/uc?export=download&id="+id]]
     .forEach(([t,u])=>{const a=document.createElement("a");a.textContent=t;a.href=u;a.target="_blank";a.rel="noopener";box.append(a)});
+  if(!/Windows/i.test(navigator.userAgent)||!window.showDirectoryPicker)return;
+  const v=li.querySelector("a.dl").dataset.v,m=document.createElement("button");m.type="button";m.textContent="📂 افتح من ملفاتي";m.onclick=()=>window.openSlides(v);box.append(m);
   li.append(box)});
 new MutationObserver(add).observe(app,{childList:true});
 fetch("api/pdfs",{cache:"no-store"}).then(r=>r.json()).then(j=>{P=j;add()}).catch(()=>{})})();
@@ -406,6 +438,7 @@ fetch("api/pdfs",{cache:"no-store"}).then(r=>r.json()).then(j=>{P=j;add()}).catc
 html body #app li:has(.sl){flex-wrap:wrap}
 html body #app li .sl{flex:0 0 100%;grid-column:1/-1;display:flex;gap:8px;margin-top:2px}
 html body #app li .sl a::before,html body #app li .sl a::after{content:none!important}
+html body #app li .sl button{flex:1;width:auto;min-width:0;margin:0;padding:8px 6px;font-size:13px;font-weight:700;border:1px solid #7a63c9;border-radius:12px;background:#f1edff;color:#3f2c87;cursor:pointer}
 html body #app li .sl a{counter-increment:none!important;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;margin:0;padding:8px 10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;border:1px solid #7a63c9;border-radius:12px;background:#f1edff;color:#3f2c87}
 </style>
 </body></html>
