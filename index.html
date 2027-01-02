@@ -390,4 +390,22 @@ new MutationObserver(move).observe(app,{childList:true});move()})();
 html body .head .myfiles,html body .head a#slides{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:48px;margin:0;padding:8px 10px;font-size:13px;line-height:1.4;text-align:center;box-sizing:border-box}
 }
 </style>
+<script>
+// زرا سلايدات الشرح تحت المحاضرة اللي إلها ملف
+(()=>{let P={};
+const add=()=>app.querySelectorAll("li").forEach(li=>{const id=P[li.querySelector("a.dl")?.dataset.v];
+  if(!id||li.querySelector(".sl"))return;
+  const box=document.createElement("div");box.className="sl";
+  [["📑 سلايدات الشرح","https://drive.google.com/file/d/"+id+"/view"],["⬇️ نزّل السلايدات","https://drive.google.com/uc?export=download&id="+id]]
+    .forEach(([t,u])=>{const a=document.createElement("a");a.textContent=t;a.href=u;a.target="_blank";a.rel="noopener";box.append(a)});
+  li.append(box)});
+new MutationObserver(add).observe(app,{childList:true});
+fetch("api/pdfs",{cache:"no-store"}).then(r=>r.json()).then(j=>{P=j;add()}).catch(()=>{})})();
+</script>
+<style>
+html body #app li:has(.sl){flex-wrap:wrap}
+html body #app li .sl{flex:0 0 100%;grid-column:1/-1;display:flex;gap:8px;margin-top:2px}
+html body #app li .sl a::before,html body #app li .sl a::after{content:none!important}
+html body #app li .sl a{counter-increment:none!important;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;margin:0;padding:8px 10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;border:1px solid #7a63c9;border-radius:12px;background:#f1edff;color:#3f2c87}
+</style>
 </body></html>
